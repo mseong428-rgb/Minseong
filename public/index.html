@@ -283,6 +283,8 @@
   .prem-title{font-family:var(--font-title); font-weight:400; font-size:1.2rem; margin:0}
   .prem-name{font-size:.88rem; font-weight:700; margin:0}
   .price{display:inline-block; margin-left:6px; background:var(--gold); color:#3A2C0C; border-radius:999px; padding:2px 12px; font-family:var(--font-title); font-size:1rem; box-shadow:0 2px 0 var(--gold-deep)}
+  .price-orig{display:inline-block; margin-left:6px; font-size:.88rem; color:var(--ink-soft); text-decoration:line-through; font-weight:500}
+  .price-badge{display:inline-block; margin-left:6px; background:#FF6B6B; color:#fff; border-radius:999px; padding:2px 9px; font-size:.74rem; font-weight:700; vertical-align:middle}
   .prem-blur-wrap{position:relative; border-radius:18px; overflow:hidden; border:2px solid var(--line); background:#FFF9EC; margin-bottom:12px}
   .prem-blur{padding:12px 14px; filter:blur(5px); opacity:.75; user-select:none; pointer-events:none}
   .prem-blur p{margin:0 0 8px; font-size:.9rem; line-height:1.5}
@@ -427,7 +429,7 @@
   };
   var RUI = {
     ja: {
-      unlockBtn: '詳細鑑定レポートを読む（¥480）', busy: '決済ページを準備しています…', demoBtn: 'デモレポートを見る',
+      unlockBtn: '詳細鑑定レポートを読む（¥200・1/31まで）', busy: '決済ページを準備しています…', demoBtn: 'デモレポートを見る',
       demoWorking: 'レポートを書いています…', verifying: '決済を確認して、レポートを準備しています…',
       sourceDemo: 'デモ版（サンプル）', paidBadge: '購入済み', sourceAI: 'AI鑑定士 × 四柱推命エンジン', sourceEngine: '四柱推命エンジンによる詳細鑑定',
       copyReport: 'レポートをコピー', copiedReport: 'レポートをコピーしました！',
@@ -445,13 +447,13 @@
       disclaimer: '※ この鑑定はエンターテインメントとしてお楽しみください。医療・法律・投資などの専門的助言ではありません。',
       nowBadge: '現在', cardBirth: '生年月日', cardZodiac: '十二支', cardDayMaster: '日主',
       gumroadHint: 'Gumroad でお支払い後、領収メールに届くライセンスキーを下に入力すると詳細レポートが開きます。',
-      gumroadBuyBtn: 'Gumroad で購入する（¥480）', gumroadPlaceholder: 'ライセンスキー（例: 1234ABCD-…）',
+      gumroadBuyBtn: 'Gumroad で購入する（¥200）', gumroadPlaceholder: 'ライセンスキー（例: 1234ABCD-…）',
       gumroadBtn: 'キーでレポートを開く', gumroadWorking: 'ライセンスを確認しています…',
       gumroadKeyRequired: 'ライセンスキーを入力してください。',
       errPaddleLoad: '決済画面を読み込めませんでした。通信環境を確認して、もう一度お試しください。'
     },
     ko: {
-      unlockBtn: '상세 심층 리포트 보기 (¥480)', busy: '결제 페이지를 준비하고 있어요…', demoBtn: '데모 리포트 보기',
+      unlockBtn: '상세 심층 리포트 보기 (¥200 · 1/31까지)', busy: '결제 페이지를 준비하고 있어요…', demoBtn: '데모 리포트 보기',
       demoWorking: '리포트를 쓰고 있어요…', verifying: '결제를 확인하고 리포트를 준비하고 있어요…',
       sourceDemo: '데모 버전(샘플)', paidBadge: '구매 완료', sourceAI: 'AI 사주 풀이 × 사주 엔진', sourceEngine: '사주·역학 엔진 상세 풀이',
       copyReport: '리포트 복사', copiedReport: '리포트를 복사했어요!',
@@ -469,13 +471,13 @@
       disclaimer: '※ 이 풀이는 재미와 자기 성찰을 위한 엔터테인먼트예요. 의료·법률·투자 등의 전문 조언이 아닙니다.',
       nowBadge: '지금', cardBirth: '생년월일', cardZodiac: '십이지', cardDayMaster: '일간',
       gumroadHint: 'Gumroad에서 결제한 뒤 영수증 메일로 오는 라이선스 키를 아래에 넣으면 상세 리포트가 열려요.',
-      gumroadBuyBtn: 'Gumroad에서 구매하기 (¥480)', gumroadPlaceholder: '라이선스 키 (예: 1234ABCD-…)',
+      gumroadBuyBtn: 'Gumroad에서 구매하기 (¥200)', gumroadPlaceholder: '라이선스 키 (예: 1234ABCD-…)',
       gumroadBtn: '키로 리포트 열기', gumroadWorking: '라이선스를 확인하고 있어요…',
       gumroadKeyRequired: '라이선스 키를 입력해 주세요.',
       errPaddleLoad: '결제 화면을 불러오지 못했어요. 통신 환경을 확인하고 다시 시도해 주세요.'
     },
     en: {
-      unlockBtn: 'Read the full report (¥480)', busy: 'Preparing the checkout page…', demoBtn: 'Preview the demo report',
+      unlockBtn: 'Read the full report (¥200 · Until Jan 31)', busy: 'Preparing the checkout page…', demoBtn: 'Preview the demo report',
       demoWorking: 'Writing your report…', verifying: 'Confirming your payment and preparing the report…',
       sourceDemo: 'Demo preview (sample)', paidBadge: 'Purchased', sourceAI: 'AI fortune writer × Four Pillars engine', sourceEngine: 'Four Pillars detailed reading',
       copyReport: 'Copy report', copiedReport: 'Report copied!',
@@ -493,7 +495,7 @@
       disclaimer: 'For entertainment and self-reflection only — not medical, legal or financial advice.',
       nowBadge: 'Now', cardBirth: 'Birthday', cardZodiac: 'Zodiac', cardDayMaster: 'Day Master',
       gumroadHint: 'After paying on Gumroad, enter the license key from your receipt email below to open your detailed report.',
-      gumroadBuyBtn: 'Buy on Gumroad (¥480)', gumroadPlaceholder: 'License key (e.g. 1234ABCD-…)',
+      gumroadBuyBtn: 'Buy on Gumroad (¥200)', gumroadPlaceholder: 'License key (e.g. 1234ABCD-…)',
       gumroadBtn: 'Open report with key', gumroadWorking: 'Verifying your license…',
       gumroadKeyRequired: 'Please enter your license key.',
       errPaddleLoad: 'Could not load the checkout screen. Check your connection and try again.'
@@ -1317,7 +1319,11 @@
     return '' +
       '<section id="premium" class="card premium">' +
         '<div class="prem-head"><h2 class="prem-title">' + esc(ui.premTitle) + '</h2></div>' +
-        '<p class="prem-name" style="margin-bottom:10px">' + esc(ui.premName) + '<span class="price">' + esc(ui.premPrice) + '</span></p>' +
+        '<p class="prem-name" style="margin-bottom:10px">' + esc(ui.premName) +
+          (ui.premOrigPrice ? '<span class="price-orig">' + esc(ui.premOrigPrice) + '</span>' : '') +
+          '<span class="price">' + esc(ui.premPrice) + '</span>' +
+          (ui.premEvent ? '<span class="price-badge">' + esc(ui.premEvent) + '</span>' : '') +
+        '</p>' +
         '<div class="prem-blur-wrap">' +
           '<div class="prem-blur" aria-hidden="true">' + blurLines + '</div>' +
           '<div class="prem-lock"><span>' + lockSvg + '</span></div>' +
