@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFBF2">
+<link rel="icon" type="image/png" href="./assets/eto-rabbit.png">
+<title>十二支占い</title>
+<style>
+  :root{
+    --paper:#FFFBF2; --card:#FFFDF7; --imgbg:#FCF9F0;
+    --ink:#3A2E28; --ink-soft:#6E5B4E;
+    --pink:#F29CA3; --pink-deep:#C96672; --pink-soft:#FDE7E9;
+    --gold:#E2A83A; --gold-deep:#B5821F; --gold-soft:#FBF0D2;
+    --line:#EDDCC2; --line-soft:#F5E9D6;
+    --font-title:"Jua","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Pretendard,sans-serif;
+    --font-body:"Pretendard","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink); font-family:var(--font-body); font-size:16px; line-height:1.65;
+    background-color:var(--paper);
+    background-image:radial-gradient(rgba(226,168,58,.13) 1.2px, transparent 1.4px);
+    background-size:24px 24px;
+    overflow-x:hidden; -webkit-tap-highlight-color:transparent;
+  }
+  button,input,select{font:inherit; color:inherit}
+  img{max-width:100%}
+  button{cursor:pointer}
+  .wrap{width:100%; max-width:1080px; margin:0 auto; padding:0 14px}
+
+  /* ---------- header ---------- */
+  .top{position:sticky; top:0; z-index:40; background:rgba(255,251,242,.95); border-bottom:2px solid var(--line); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); overflow:hidden}
+  .top-inner{position:relative; max-width:1080px; margin:0 auto; padding:8px 14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 10px}
+  .brand{display:flex; align-items:center; gap:10px; min-width:0}
+  .brand-avatars{display:flex; flex:none}
+  .brand-avatars img{width:36px; height:36px; border-radius:50%; background:var(--imgbg); border:2px solid #fff; box-shadow:0 1px 0 #EAD8BC; margin-left:-9px; object-fit:cover}
+  .brand-avatars img:first-child{margin-left:0}
+  .brand h1{font-family:var(--font-title); font-weight:400; font-size:clamp(1.05rem,4.6vw,1.4rem); margin:0; line-height:1.25; letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .lang-switch{display:flex; gap:4px; background:#FFF3E0; border:2px solid var(--line); border-radius:999px; padding:3px; flex:1 1 100%; min-width:0}
+  .lang-switch button{flex:1 1 0; min-height:44px; border:0; background:transparent; border-radius:999px; padding:0 6px; font-size:.85rem; font-weight:700; white-space:nowrap; color:var(--ink-soft); transition:background .15s, transform .12s}
+  .lang-switch button:active{transform:scale(.96)}
+  .lang-switch button.active{background:var(--pink); color:var(--ink); box-shadow:0 2px 0 var(--pink-deep)}
+  .petals{position:absolute; inset:0; pointer-events:none; overflow:hidden}
+  .petal{position:absolute; top:-14px; width:14px; height:11px; background:linear-gradient(135deg,#F9B8BE,#F29CA3); border-radius:80% 0 80% 0; opacity:.55; animation:fall linear infinite}
+  .petal.p2{width:10px; height:8px; background:#FBD5D8}
+  @keyframes fall{
+    0%{transform:translate(0,-20px) rotate(0deg)}
+    50%{transform:translate(18px,60px) rotate(160deg)}
+    100%{transform:translate(-10px,150px) rotate(340deg); opacity:0}
+  }
+  @media (min-width:640px){
+    .lang-switch{flex:0 0 auto}
+    .lang-switch button{min-height:40px; padding:0 14px}
+  }
+
+  main{padding:12px 0 30px}
+  .secnav{display:flex; gap:8px; overflow-x:auto; padding:2px 2px 10px; scrollbar-width:none; min-width:0}
+  .secnav::-webkit-scrollbar{display:none}
+  .secnav button{flex:none; min-height:44px; border-radius:999px; border:2px solid var(--line); background:var(--card); padding:0 16px; font-weight:700; font-size:.9rem; color:var(--ink); box-shadow:0 2px 0 #EFE0C8; transition:transform .12s}
+  .secnav button:active{transform:translateY(2px); box-shadow:none}
+
+  /* ---------- cards ---------- */
+  .card{background:var(--card); border:2px solid var(--line); border-radius:28px; padding:18px 16px; box-shadow:0 5px 0 #F1E2C8; min-width:0; scroll-margin-top:128px; animation:rise .42s cubic-bezier(.2,1.25,.4,1) both}
+  .form-card{margin-bottom:16px}
+  @keyframes rise{from{opacity:0; transform:translateY(16px) scale(.98)} to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion:reduce){ .card,.petal{animation:none !important} html{scroll-behavior:auto} }
+  @media (min-width:640px){ .card{scroll-margin-top:86px; padding:22px} }
+
+  .sec-head{display:flex; align-items:center; gap:10px; margin-bottom:10px}
+  .sec-ico{width:42px; height:42px; border-radius:50%; background:var(--imgbg); border:2px solid var(--line); overflow:hidden; flex:none; padding:2px}
+  .sec-ico img{width:100%; height:100%; object-fit:contain; display:block}
+  .sec-title{font-family:var(--font-title); font-weight:400; font-size:1.2rem; margin:0; line-height:1.3}
+  .sec-sub{font-size:.86rem; color:var(--ink-soft); margin:-4px 0 12px; line-height:1.5}
+  .sub-title{font-family:var(--font-title); font-weight:400; font-size:1.05rem; margin:18px 0 8px; display:flex; align-items:center; gap:8px}
+  .sub-title::before{content:""; width:8px; height:8px; border-radius:50%; background:var(--pink); flex:none}
+
+  /* ---------- form ---------- */
+  .form-head{display:flex; align-items:center; gap:10px; margin-bottom:14px}
+  .form-title{font-family:var(--font-title); font-weight:400; font-size:1.25rem; margin:0}
+  .field{margin-bottom:12px}
+  .field > label{display:block; font-size:.82rem; font-weight:700; color:var(--ink-soft); margin-bottom:5px}
+  .inp{width:100%; min-height:48px; border:2px solid var(--line); border-radius:16px; background:#FFFEFA; padding:0 14px; font-size:1rem; color:var(--ink); outline:none; transition:border-color .15s, box-shadow .15s}
+  .inp:focus{border-color:var(--pink-deep); box-shadow:0 0 0 3px rgba(242,156,163,.35)}
+  .inp::placeholder{color:#B7A594}
+  .sel-wrap{position:relative; flex:1 1 auto; min-width:0}
+  .sel-wrap select{appearance:none; -webkit-appearance:none; padding-right:34px; font-weight:700}
+  .sel-wrap::after{content:""; position:absolute; right:15px; top:50%; width:9px; height:9px; border-right:2.5px solid var(--ink-soft); border-bottom:2.5px solid var(--ink-soft); transform:translateY(-70%) rotate(45deg); pointer-events:none}
+  .date-row{display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:8px}
+  .date-row .inp{padding-left:10px; padding-right:26px; font-size:.98rem}
+  .date-row .sel-wrap::after{right:11px; width:8px; height:8px}
+  @media (max-width:359px){
+    .date-row{gap:5px}
+    .date-row .inp{padding-left:7px; padding-right:20px; font-size:.9rem}
+    .date-row .sel-wrap::after{right:6px}
+    .unit{font-size:.76rem}
+  }
+  .date-cell{display:flex; align-items:center; gap:4px; min-width:0}
+  .unit{font-size:.85rem; color:var(--ink-soft); flex:none; font-weight:700}
+  .unit:empty{display:none}
+  .segs{display:flex; gap:6px}
+  .seg{flex:1 1 0; min-height:44px; border-radius:14px; border:2px solid var(--line); background:#FFFEFA; font-weight:700; font-size:.9rem; color:var(--ink-soft); padding:0 4px; transition:background .15s, border-color .15s}
+  .seg.active{background:var(--pink-soft); border-color:var(--pink-deep); color:var(--ink)}
+  .quick{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:2px 0 14px}
+  .quick-k{font-size:.8rem; font-weight:700; color:var(--ink-soft)}
+  .chipbtn{min-height:44px; border-radius:999px; border:2px dashed var(--line); background:#FFF9EC; padding:0 14px; font-size:.86rem; font-weight:700; color:var(--ink)}
+  .chipbtn:active{transform:scale(.97)}
+  .btn{min-height:48px; border-radius:999px; border:2px solid var(--pink-deep); background:var(--pink); color:var(--ink); font-family:var(--font-title); font-size:1.05rem; padding:0 22px; box-shadow:0 4px 0 var(--pink-deep); transition:transform .12s, box-shadow .12s; display:inline-flex; align-items:center; justify-content:center; gap:6px}
+  .btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--pink-deep)}
+  .btn-main{width:100%; min-height:54px; font-size:1.18rem}
+  .btn-soft,.btn-ghost{background:#FFF7E6; border-color:var(--line); box-shadow:0 4px 0 #E7D5B8; color:var(--ink)}
+  .btn-soft:active,.btn-ghost:active{box-shadow:0 1px 0 #E7D5B8; transform:translateY(3px)}
+  .btn-gold{background:var(--gold); border-color:var(--gold-deep); box-shadow:0 4px 0 var(--gold-deep); width:100%}
+  .btn-gold:active{box-shadow:0 1px 0 var(--gold-deep)}
+  .btn[disabled]{opacity:.65; box-shadow:none; transform:none}
+  .btn-sm{min-height:44px; font-size:.92rem; padding:0 18px; width:auto}
+  .note{font-size:.78rem; color:var(--ink-soft); margin:10px 0 0; line-height:1.55}
+  .err{font-size:.85rem; color:#B23A46; font-weight:700; margin:8px 0 0}
+
+  /* ---------- result grid ---------- */
+  .result-grid{display:grid; grid-template-columns:minmax(0,1fr); gap:16px}
+  .result-grid > *{min-width:0}
+  @media (min-width:880px){
+    .result-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .span2{grid-column:1 / -1}
+  }
+
+  /* ---------- hero ---------- */
+  .hero{display:grid; grid-template-columns:minmax(0,1fr); gap:14px; align-items:center}
+  @media (min-width:700px){ .hero{grid-template-columns:220px minmax(0,1fr); gap:22px} }
+  .hero-left{text-align:center; display:flex; flex-direction:column; align-items:center}
+  .kicker{font-size:.8rem; font-weight:700; color:var(--pink-deep); margin:0 0 6px; letter-spacing:.04em}
+  .char-well{width:168px; aspect-ratio:1/1; border-radius:50%; background:var(--imgbg); border:3px solid #F3E3C8; box-shadow:inset 0 0 0 5px #FFF9EC, 0 4px 0 #F0DFC2; overflow:hidden; padding:5px; flex:none}
+  .char-well img{width:100%; height:100%; object-fit:contain; display:block; animation:float 4.6s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)}}
+  .char-well.sm{width:96px}
+  .zname{font-family:var(--font-title); font-weight:400; font-size:1.5rem; margin:10px 0 0; line-height:1.3}
+  .zname .zhanja{display:inline-block; white-space:nowrap; font-size:.78rem; font-weight:700; font-family:var(--font-body); background:var(--gold-soft); color:var(--ink); border-radius:999px; padding:2px 10px; vertical-align:middle; margin-left:4px}
+  .znote{display:inline-block; font-size:.72rem; color:var(--ink-soft); font-weight:700; font-family:var(--font-body); white-space:nowrap}
+  .zborn{margin:4px 0 0; font-size:.88rem; color:var(--ink-soft); font-weight:700}
+  .zword{margin:6px 0 0; font-size:.95rem; font-weight:700; color:var(--pink-deep)}
+  .hello{font-family:var(--font-title); font-weight:400; font-size:1.35rem; margin:0 0 10px; line-height:1.3; overflow-wrap:anywhere}
+  .bubble{position:relative; background:#FFF7F6; border:2px solid #F6D3D6; border-radius:22px; padding:14px 14px 14px; box-shadow:0 4px 0 #F9E1E3}
+  .bubble::before{content:""; position:absolute; top:-11px; left:44px; width:18px; height:18px; background:#FFF7F6; border-left:2px solid #F6D3D6; border-top:2px solid #F6D3D6; transform:rotate(45deg); border-top-left-radius:4px}
+  .bubble-line{font-size:.96rem; line-height:1.65; margin:0 0 8px; overflow-wrap:anywhere}
+  .bubble-line:last-child{margin-bottom:0}
+  .bubble-line.main{font-weight:700; font-size:1.02rem}
+  .tag{display:inline-block; font-size:.72rem; font-weight:700; border-radius:999px; padding:1px 9px; margin-right:6px; vertical-align:1px}
+  .tag-strong{background:#E7F2DC; color:#3F6B2E}
+  .tag-warn{background:var(--gold-soft); color:#8A6216}
+  .dm-row{display:flex; gap:12px; align-items:center; margin-top:12px; background:#FFFBF0; border:2px solid var(--line-soft); border-radius:20px; padding:10px 12px}
+  .dm-badge{width:54px; height:54px; border-radius:16px; background:linear-gradient(160deg,#FDE7A9,#E2A83A); border:2px solid #C7912C; display:grid; place-items:center; flex:none}
+  .dm-char{font-family:var(--font-title); font-size:1.7rem; color:#4A3208; line-height:1}
+  .dm-label{font-size:.74rem; font-weight:700; color:var(--ink-soft); margin:0}
+  .dm-line{font-size:.95rem; font-weight:700; margin:1px 0 2px}
+  .dm-desc{font-size:.86rem; color:var(--ink-soft); margin:0; line-height:1.55}
+
+  /* ---------- pillars table ---------- */
+  .pillars{width:100%; border-collapse:separate; border-spacing:6px 6px; table-layout:fixed; margin-top:4px}
+  .pillars th, .pillars td{padding:6px 2px; text-align:center; vertical-align:middle}
+  .pillars thead th{font-family:var(--font-title); font-weight:400; font-size:.95rem; line-height:1.25}
+  .pillars thead th small{display:block; font-family:var(--font-body); font-size:.66rem; font-weight:700; color:var(--ink-soft); margin-top:2px}
+  .pillars tbody th{font-size:.72rem; font-weight:700; color:var(--ink-soft); width:34px}
+  .p-cell{border-radius:16px; background:#FFF9EC; border:2px solid var(--line-soft); min-width:0}
+  .p-cell.me{background:var(--pink-soft); border-color:#F3BFC4}
+  .p-cell.none{opacity:.55}
+  .pchar{display:block; font-family:var(--font-title); font-size:1.9rem; line-height:1.15; color:var(--ink)}
+  .pelem{display:inline-flex; align-items:center; gap:3px; font-size:.7rem; font-weight:700; border-radius:999px; padding:1px 7px; margin-top:2px; background:#FFFDF7; border:1px solid var(--line)}
+  .pelem .dot{width:7px; height:7px; border-radius:50%; display:inline-block}
+  .panimal{display:block; font-size:.66rem; font-weight:700; color:var(--ink-soft); margin-top:2px; line-height:1.2}
+  .pgod{font-size:.76rem; font-weight:700; line-height:1.3; color:var(--ink-soft)}
+  .pgod.me{color:var(--pink-deep)}
+  .pgod.na{font-weight:400; opacity:.6}
+
+  /* ---------- elements ---------- */
+  .el-top{display:grid; grid-template-columns:minmax(0,1fr); gap:14px; align-items:center}
+  @media (min-width:420px){ .el-top{grid-template-columns:132px minmax(0,1fr); gap:16px} }
+  .donut{position:relative; width:128px; height:128px; margin:0 auto; flex:none}
+  .donut svg{width:100%; height:100%; display:block}
+  .donut-center{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1}
+  .donut-center b{font-family:var(--font-title); font-size:1.5rem; font-weight:400}
+  .donut-center small{font-size:.66rem; color:var(--ink-soft); font-weight:700}
+  .el-bars{display:flex; flex-direction:column; gap:8px; min-width:0}
+  .el-row{display:grid; grid-template-columns:54px minmax(0,1fr) 40px; align-items:center; gap:8px}
+  .el-name{display:flex; align-items:center; gap:5px; font-size:.84rem; font-weight:700}
+  .el-dot{width:10px; height:10px; border-radius:50%; flex:none}
+  .el-cnt{font-size:.8rem; font-weight:700; text-align:right; color:var(--ink-soft); white-space:nowrap}
+  .bar{height:12px; border-radius:999px; background:#F5EAD8; overflow:hidden; min-width:0}
+  .bar > span{display:block; height:100%; border-radius:999px; min-width:4px; transition:width .6s cubic-bezier(.2,1.2,.4,1)}
+  .bar.sm{height:9px}
+  .el-sent{font-size:.9rem; line-height:1.6; margin:12px 0 0; background:#FFF9EC; border:2px solid var(--line-soft); border-radius:16px; padding:10px 12px; overflow-wrap:anywhere}
+  .el-sent b{font-weight:700}
+  .tips{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px}
+  .tip{background:#FFFDF7; border:2px solid var(--line-soft); border-radius:16px; padding:8px 10px; min-width:0}
+  .tip-k{display:block; font-size:.68rem; font-weight:700; color:var(--ink-soft); margin-bottom:2px}
+  .tip-v{font-size:.84rem; font-weight:700; line-height:1.45; display:flex; align-items:center; gap:5px; flex-wrap:wrap; overflow-wrap:anywhere}
+  .sw{width:16px; height:16px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px var(--line); display:inline-block; flex:none}
+
+  /* ---------- score cards ---------- */
+  .score-top{display:flex; gap:14px; align-items:center}
+  .ring{--p:50; width:102px; height:102px; border-radius:50%; flex:none; display:grid; place-items:center; background:conic-gradient(var(--pink) calc(var(--p) * 1%), #F4E8D4 0); box-shadow:0 3px 0 #F0DFC2}
+  .ring.gold{background:conic-gradient(var(--gold) calc(var(--p) * 1%), #F4E8D4 0)}
+  .ring-in{width:80px; height:80px; border-radius:50%; background:var(--card); display:flex; align-items:baseline; justify-content:center; gap:1px; padding-top:26px}
+  .ring-in b{font-family:var(--font-title); font-weight:400; font-size:1.7rem; line-height:1}
+  .ring-in small{font-size:.68rem; font-weight:700; color:var(--ink-soft)}
+  .score-info{min-width:0}
+  .date-chip{display:inline-block; font-size:.76rem; font-weight:700; background:var(--gold-soft); color:#7A5714; border-radius:999px; padding:2px 10px; margin:0 0 6px}
+  .theme{margin:0 0 4px; font-size:.9rem; line-height:1.5}
+  .theme b{font-weight:700}
+  .theme .theme-k{display:inline-block; font-size:.72rem; font-weight:700; color:var(--ink-soft); margin-right:4px}
+  .score-txt{font-size:.9rem; line-height:1.6; margin:0 0 4px; overflow-wrap:anywhere}
+  .cats{display:flex; flex-direction:column; gap:10px; margin-top:14px}
+  .cat{background:#FFF9EC; border:2px solid var(--line-soft); border-radius:18px; padding:9px 12px}
+  .cat-head{display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:5px}
+  .cat-name{font-family:var(--font-title); font-size:1rem}
+  .cat-score{font-size:.85rem; font-weight:700; color:var(--pink-deep); white-space:nowrap}
+  .ring.gold ~ .score-info .cat-score{color:var(--gold-deep)}
+  .cat-txt{font-size:.86rem; line-height:1.55; margin:6px 0 0; color:var(--ink); overflow-wrap:anywhere}
+  .lucky-line{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:.86rem; font-weight:700; margin:12px 0 0; background:#FFF7F6; border:2px dashed #F3C3C8; border-radius:16px; padding:9px 12px}
+
+  /* ---------- match ---------- */
+  .partner-form{display:grid; grid-template-columns:minmax(0,1fr); gap:10px}
+  @media (min-width:560px){ .partner-form{grid-template-columns:minmax(0,1fr) auto; align-items:end} .partner-form .field{margin-bottom:0} .partner-form .pf-name{grid-column:1 / -1} }
+  .partner-form .field{margin-bottom:0}
+  .match-empty{font-size:.9rem; color:var(--ink-soft); background:#FFF9EC; border:2px dashed var(--line); border-radius:18px; padding:14px; margin-top:12px; text-align:center}
+  .duo{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:8px; align-items:center; margin-top:14px}
+  .duo-side{text-align:center; min-width:0}
+  .char-ring{width:110px; aspect-ratio:1/1; margin:0 auto; border-radius:50%; background:var(--imgbg); border:3px solid #F3E3C8; overflow:hidden; padding:4px; box-shadow:0 3px 0 #F0DFC2}
+  .char-ring img{width:100%; height:100%; object-fit:contain; display:block}
+  .duo-name{font-weight:700; font-size:.92rem; margin:6px 0 0; overflow-wrap:anywhere}
+  .duo-z{font-size:.78rem; color:var(--ink-soft); font-weight:700; margin:1px 0 0}
+  .duo-mid{text-align:center; display:flex; flex-direction:column; align-items:center; gap:4px}
+  .heart{font-size:1.2rem; color:var(--pink-deep); line-height:1}
+  .score-badge{width:86px; height:86px; border-radius:50%; background:var(--pink); border:2px solid var(--pink-deep); box-shadow:0 3px 0 var(--pink-deep); display:grid; place-items:center; line-height:1}
+  .score-badge b{font-family:var(--font-title); font-weight:400; font-size:1.75rem}
+  .score-badge-label{font-size:.68rem; font-weight:700; color:var(--ink-soft); white-space:nowrap}
+  .match-story{font-size:.95rem; line-height:1.65; margin:14px 0 0; background:#FFF7F6; border:2px solid #F6D3D6; border-radius:18px; padding:12px; overflow-wrap:anywhere}
+  .rel-list{display:flex; flex-direction:column; gap:8px; margin-top:12px}
+  .rel-row{display:flex; justify-content:space-between; gap:10px; align-items:center; font-size:.84rem; background:#FFF9EC; border:2px solid var(--line-soft); border-radius:14px; padding:8px 12px}
+  .rel-row span{color:var(--ink-soft); font-weight:700; flex:none}
+  .rel-row b{font-weight:700; text-align:right}
+  .rel-row .bar{width:100%; margin-top:4px}
+  .rel-block{background:#FFF9EC; border:2px solid var(--line-soft); border-radius:14px; padding:8px 12px}
+  .rel-block .rel-top{display:flex; justify-content:space-between; gap:10px; font-size:.84rem}
+
+  /* ---------- zodiac book ---------- */
+  .zgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:10px}
+  .zcard{display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 4px 8px; border-radius:20px; border:2px solid var(--line); background:#FFFDF7; box-shadow:0 3px 0 #F1E2C8; min-height:118px; transition:transform .14s cubic-bezier(.2,1.6,.4,1), border-color .15s}
+  .zcard:active{transform:scale(.94)}
+  .zcard.sel{border-color:var(--pink-deep); background:#FFF7F6; box-shadow:0 3px 0 #F3BFC4}
+  .zcard img{width:66px; height:66px; object-fit:contain; display:block; pointer-events:none}
+  .zcard-name{font-size:.86rem; font-weight:700; line-height:1.25}
+  .zcard-h{font-size:.7rem; color:var(--ink-soft); font-weight:700}
+  .zdetail{margin-top:12px; background:#FFF9EC; border:2px solid var(--line); border-radius:22px; padding:14px; animation:rise .3s ease both}
+  .zdetail-top{display:flex; gap:12px; align-items:flex-start}
+  .zdetail h4{font-family:var(--font-title); font-weight:400; font-size:1.2rem; margin:0 0 2px}
+  .zdetail h4 .zhanja{display:inline-block; white-space:nowrap; font-family:var(--font-body); font-size:.72rem; font-weight:700; background:var(--gold-soft); border-radius:999px; padding:2px 8px; margin-left:4px; vertical-align:middle}
+  .zd-label{font-size:.76rem; font-weight:700; color:var(--ink-soft); margin:10px 0 4px}
+  .zdesc{font-size:.88rem; line-height:1.6; margin:4px 0 0; overflow-wrap:anywhere}
+  .chips{display:flex; flex-wrap:wrap; gap:5px}
+  .chip{font-size:.76rem; font-weight:700; background:#FFFDF7; border:1px solid var(--line); border-radius:999px; padding:2px 9px}
+  .chip.here{background:var(--pink-soft); border-color:var(--pink-deep)}
+  .rank{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:7px}
+  .rank-row{display:grid; grid-template-columns:44px 42px minmax(0,1fr) auto; align-items:center; gap:8px; background:#FFF9EC; border:2px solid var(--line-soft); border-radius:16px; padding:6px 10px}
+  .rank-row.mine{background:var(--pink-soft); border-color:#F3BFC4}
+  .rank-no{font-family:var(--font-title); font-size:.95rem; text-align:center}
+  .rank-row img{width:38px; height:38px; object-fit:contain; display:block; border-radius:50%; background:var(--imgbg)}
+  .rank-main{min-width:0}
+  .rank-top{display:flex; justify-content:space-between; gap:8px; align-items:baseline; font-size:.88rem}
+  .rank-score{font-weight:700; color:var(--pink-deep); white-space:nowrap}
+  .rank-short{font-size:.76rem; color:var(--ink-soft); margin:3px 0 0; line-height:1.35; overflow-wrap:anywhere}
+  .you-badge{font-size:.68rem; font-weight:700; background:var(--pink); border-radius:999px; padding:2px 8px; white-space:nowrap}
+
+  /* ---------- share ---------- */
+  .share-canvas{display:block; width:100%; max-width:340px; height:auto; margin:0 auto; border-radius:22px; border:2px solid var(--line); background:#FFFBF2; box-shadow:0 4px 0 #F0DFC2}
+  .share-btns{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:14px}
+  .share-btns .btn{flex:1 1 140px; white-space:nowrap; font-size:.98rem; padding:0 10px}
+
+  /* ---------- premium ---------- */
+  .premium{background:linear-gradient(170deg,#FFFDF7 0%,#FFF6E2 100%)}
+  .prem-head{display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px; margin-bottom:8px}
+  .prem-title{font-family:var(--font-title); font-weight:400; font-size:1.2rem; margin:0}
+  .prem-name{font-size:.88rem; font-weight:700; margin:0}
+  .price{display:inline-block; margin-left:6px; background:var(--gold); color:#3A2C0C; border-radius:999px; padding:2px 12px; font-family:var(--font-title); font-size:1rem; box-shadow:0 2px 0 var(--gold-deep)}
+  .prem-blur-wrap{position:relative; border-radius:18px; overflow:hidden; border:2px solid var(--line); background:#FFF9EC; margin-bottom:12px}
+  .prem-blur{padding:12px 14px; filter:blur(5px); opacity:.75; user-select:none; pointer-events:none}
+  .prem-blur p{margin:0 0 8px; font-size:.9rem; line-height:1.5}
+  .prem-blur p:last-child{margin-bottom:0}
+  .prem-lock{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(255,251,242,.28)}
+  .prem-lock span{width:46px; height:46px; border-radius:50%; background:var(--gold); border:2px solid var(--gold-deep); display:grid; place-items:center; box-shadow:0 3px 0 var(--gold-deep)}
+  .prem-lock svg{width:22px; height:22px; display:block}
+  .prem-list{margin:0 0 12px; padding:0; list-style:none; display:grid; gap:6px}
+  .prem-list li{font-size:.88rem; display:flex; gap:8px; align-items:flex-start; line-height:1.45}
+  .prem-list li::before{content:""; width:8px; height:8px; border-radius:50%; background:var(--gold); margin-top:7px; flex:none}
+  .prem-demo{background:var(--gold-soft); border:2px dashed var(--gold); border-radius:16px; padding:10px 12px; margin-bottom:12px}
+  .prem-demo p{margin:0; font-size:.86rem; line-height:1.55; font-weight:700}
+  .prem-demo .prem-tease{font-weight:400; margin-top:4px}
+
+  /* ---------- form grid (wide) ---------- */
+  @media (min-width:880px){
+    .form-grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 18px}
+    .form-grid .field{min-width:0}
+    .zgrid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  }
+
+  /* ---------- footer / toast ---------- */
+  footer{padding:6px 14px calc(26px + env(safe-area-inset-bottom)); text-align:center; color:var(--ink-soft); font-size:.76rem; line-height:1.6}
+  .toast{position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translate(-50%,20px); background:var(--ink); color:#FFF8EC; font-weight:700; font-size:.9rem; padding:12px 20px; border-radius:999px; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:60; max-width:calc(100vw - 32px); text-align:center}
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+
+  /* ---------- legal footer (deploy) ---------- */
+  footer .foot-note{margin:0 0 8px}
+  .foot-links{display:flex; flex-wrap:wrap; justify-content:center; gap:2px 6px; margin:8px 0 0}
+  .foot-links a{color:var(--ink-soft); font-weight:700; text-decoration:underline; text-underline-offset:2px; padding:6px 8px; border-radius:8px}
+  .foot-links a:hover{color:var(--pink-deep)}
+  .foot-copy{margin:8px 0 0; font-size:.72rem; color:#9A8778}
+
+  /* ---------- premium report (deploy) ---------- */
+  .prem-badge{display:inline-block; font-size:.74rem; font-weight:700; border-radius:999px; padding:3px 11px; background:#E7F2DC; color:#3F6B2E; border:1.5px solid #C8DFB7; white-space:nowrap}
+  .prem-badge.demo{background:var(--gold-soft); color:#8A6216; border-color:#EBCB83}
+  .prem-meta{display:flex; align-items:center; gap:12px; background:#FFF9EC; border:2px solid var(--line-soft); border-radius:20px; padding:10px 12px; margin-bottom:14px}
+  .prem-meta-img{width:64px; margin:0; flex:none}
+  .prem-meta-txt{min-width:0; font-size:.84rem; color:var(--ink-soft); line-height:1.55}
+  .prem-meta-txt p{margin:0}
+  .prem-meta-name{font-weight:700; color:var(--ink); font-size:.95rem}
+  .prem-sec{border-top:2px dashed var(--line); padding:14px 0 4px}
+  .prem-sec:first-of-type{border-top:0; padding-top:0}
+  .prem-sec-title{font-family:var(--font-title); font-weight:400; font-size:1.08rem; margin:0 0 8px; display:flex; align-items:center; gap:6px; line-height:1.35}
+  .prem-intro{font-size:.82rem; color:var(--ink-soft); margin:0 0 10px; line-height:1.55}
+  .prem-p{font-size:.92rem; line-height:1.72; margin:0 0 9px; overflow-wrap:anywhere}
+  .prem-tips,.prem-bullets{margin:8px 0 4px; padding:0 0 0 4px; list-style:none; display:grid; gap:6px}
+  .prem-tips li,.prem-bullets li{font-size:.88rem; line-height:1.55; display:flex; gap:8px; align-items:flex-start; overflow-wrap:anywhere}
+  .prem-tips li::before{content:"💡"; flex:none; font-size:.85rem}
+  .prem-bullets li::before{content:"✔"; color:var(--gold-deep); font-weight:700; flex:none}
+  .prem-tips-grid{margin:8px 0 6px}
+  .dayun-list{display:grid; gap:8px}
+  .dayun-item{background:#FFF9EC; border:2px solid var(--line-soft); border-radius:16px; padding:10px 12px}
+  .dayun-item.current{background:#FFF3F4; border-color:#F3BFC4}
+  .dayun-head{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin-bottom:4px}
+  .dayun-pillar{font-family:var(--font-title); font-size:1.02rem; background:#FFFDF7; border:1.5px solid var(--line); border-radius:10px; padding:1px 9px}
+  .dayun-age{font-size:.76rem; font-weight:700; color:var(--ink-soft)}
+  .dayun-theme{font-size:.9rem; font-weight:700; margin:2px 0 3px}
+  .dayun-text{font-size:.84rem; line-height:1.6; color:var(--ink); margin:0}
+  .outlook-list{display:grid; gap:8px}
+  @media (min-width:640px){ .outlook-list{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  .outlook-item{background:#FFF9EC; border:2px solid var(--line-soft); border-radius:16px; padding:10px 12px}
+  .outlook-top{display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:.9rem}
+  .outlook-score{font-weight:700; color:var(--gold-deep); white-space:nowrap}
+  .outlook-kw{font-size:.8rem; font-weight:700; color:var(--pink-deep); margin:3px 0 2px}
+  .outlook-text{font-size:.8rem; line-height:1.55; margin:0}
+  .month-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+  @media (min-width:640px){ .month-grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  .m-card{background:#FFF9EC; border:2px solid var(--line-soft); border-radius:16px; padding:9px 10px; min-width:0}
+  .m-head{display:flex; justify-content:space-between; align-items:baseline; gap:6px; font-size:.88rem; margin-bottom:5px}
+  .m-score{font-weight:700; color:var(--gold-deep); font-size:.8rem; white-space:nowrap}
+  .m-kw{font-size:.78rem; font-weight:700; margin:6px 0 2px; line-height:1.4}
+  .m-text{font-size:.76rem; line-height:1.5; color:var(--ink-soft); margin:0; overflow-wrap:anywhere}
+  .prem-loading{display:flex; align-items:center; justify-content:center; gap:10px; padding:14px 8px; font-size:.88rem; font-weight:700; color:var(--ink-soft); text-align:center}
+  .spinner{width:20px; height:20px; border-radius:50%; border:3px solid #F1DFC4; border-top-color:var(--pink-deep); animation:spin .8s linear infinite; flex:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .prem-legal{font-size:.72rem; color:var(--ink-soft); text-align:center; margin:10px 0 0; line-height:1.55}
+  .prem-legal a{color:var(--ink-soft); text-decoration:underline; font-weight:700}
+  .prem-notice{font-size:.82rem; font-weight:700; color:#7A5714; background:var(--gold-soft); border:2px dashed var(--gold); border-radius:14px; padding:9px 11px; margin:10px 0 0; line-height:1.55}
+  .prem-foot{font-size:.74rem; color:var(--ink-soft); margin:14px 0 0; line-height:1.55}
+  .prem-saved{font-size:.74rem; color:var(--ink-soft); margin:4px 0 0; line-height:1.55}
+  .prem-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px}
+  .prem-actions .btn{flex:1 1 150px}
+  .prem-gumroad{display:grid; gap:10px}
+  .prem-gumroad .btn{width:100%; text-decoration:none; text-align:center}
+  .prem-key-row{display:flex; gap:8px; flex-wrap:wrap}
+  .prem-key-row .inp{flex:1 1 190px; min-width:0; font-size:.9rem}
+  .prem-key-row .btn{flex:1 1 auto; width:auto}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="petals" aria-hidden="true">
+    <span class="petal" style="left:8%; animation-duration:11s; animation-delay:-2s"></span>
+    <span class="petal p2" style="left:32%; animation-duration:14s; animation-delay:-7s"></span>
+    <span class="petal" style="left:58%; animation-duration:12s; animation-delay:-4s"></span>
+    <span class="petal p2" style="left:80%; animation-duration:15s; animation-delay:-10s"></span>
+  </div>
+  <div class="top-inner">
+    <div class="brand">
+      <div class="brand-avatars" aria-hidden="true">
+        <img src="./assets/eto-rat.png" alt="">
+        <img src="./assets/eto-dragon.png" alt="">
+        <img src="./assets/eto-rabbit.png" alt="">
+      </div>
+      <h1 id="app-title">十二支占い</h1>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-lang="ja" lang="ja">🇯🇵 日本語</button>
+      <button type="button" data-lang="ko" lang="ko">🇰🇷 한국어</button>
+      <button type="button" data-lang="en" lang="en">🇺🇸 English</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <nav id="secnav" class="secnav" aria-label="Sections"></nav>
+  <section id="input" class="card form-card">
+    <div id="form-slot"></div>
+  </section>
+  <div id="result" class="result-grid"></div>
+</main>
+
+<footer id="footer"></footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="./saju-core.js"></script>
+<script src="./eto-content.js"></script>
+<script>
+(function () {
+  'use strict';
+  var S = window.SajuCore, E = window.ETO;
+  var MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var FONT_TITLE = '"Jua","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI",sans-serif';
+  var FONT_BODY = '"Pretendard","Hiragino Sans","Yu Gothic UI",sans-serif';
+
+  /* ---------- deploy: legal links + premium checkout UI labels ---------- */
+  var LEGAL = {
+    ja: { terms: '利用規約', privacy: 'プライバシーポリシー', tokushoho: '特定商取引法に基づく表記', copy: '© 2026 十二支占い' },
+    ko: { terms: '이용약관', privacy: '개인정보처리방침', tokushoho: '특정상거래법 표기', copy: '© 2026 십이지 사주·운세' },
+    en: { terms: 'Terms of Service', privacy: 'Privacy Policy', tokushoho: 'Legal Notice (Specified Commercial Transactions Act)', copy: '© 2026 Twelve Zodiac Fortune' }
+  };
+  var RUI = {
+    ja: {
+      unlockBtn: '詳細鑑定レポートを読む（¥480）', busy: '決済ページを準備しています…', demoBtn: 'デモレポートを見る',
+      demoWorking: 'レポートを書いています…', verifying: '決済を確認して、レポートを準備しています…',
+      sourceDemo: 'デモ版（サンプル）', paidBadge: '購入済み', sourceAI: 'AI鑑定士 × 四柱推命エンジン', sourceEngine: '四柱推命エンジンによる詳細鑑定',
+      copyReport: 'レポートをコピー', copiedReport: 'レポートをコピーしました！',
+      checkoutNote: '決済は決済代行サービスの安全なページで行われます。デジタルコンテンツのため、提供開始後の返金はできません。',
+      tokushoho: '特定商取引法に基づく表記',
+      errCheckout: '決済ページを開けませんでした。少し時間をおいて、もう一度お試しください。',
+      errReport: 'レポートを読み込めませんでした。もう一度お試しください。',
+      errOffline: 'サーバーにまだ接続できません（デモ表示）。Vercel に公開すると決済とレポートが有効になります。',
+      errOfflineReport: 'レポートはサーバーに接続できる環境（Vercel に公開したページ）で表示できます。',
+      errVerify: '決済の確認ができませんでした。領収メールの「詳細レポートを見る」ボタンからもう一度お試しください。',
+      orderWait: 'お支払いが完了したら、確認画面のボタンまたは領収メールのリンクからこのページに戻ると、レポートが自動で表示されます。',
+      reportFor: '{name}さんの命式',
+      savedNote: 'このレポートはこの端末（ブラウザ）に保存されます。同じ端末なら、いつでも開けます。',
+      demoNote: 'これはデモ版のサンプルです。決済を有効にすると、あなたの命式に合わせた有料版レポートが表示されます。',
+      disclaimer: '※ この鑑定はエンターテインメントとしてお楽しみください。医療・法律・投資などの専門的助言ではありません。',
+      nowBadge: '現在', cardBirth: '生年月日', cardZodiac: '十二支', cardDayMaster: '日主',
+      gumroadHint: 'Gumroad でお支払い後、領収メールに届くライセンスキーを下に入力すると詳細レポートが開きます。',
+      gumroadBuyBtn: 'Gumroad で購入する（¥480）', gumroadPlaceholder: 'ライセンスキー（例: 1234ABCD-…）',
+      gumroadBtn: 'キーでレポートを開く', gumroadWorking: 'ライセンスを確認しています…',
+      gumroadKeyRequired: 'ライセンスキーを入力してください。',
+      errPaddleLoad: '決済画面を読み込めませんでした。通信環境を確認して、もう一度お試しください。'
+    },
+    ko: {
+      unlockBtn: '상세 심층 리포트 보기 (¥480)', busy: '결제 페이지를 준비하고 있어요…', demoBtn: '데모 리포트 보기',
+      demoWorking: '리포트를 쓰고 있어요…', verifying: '결제를 확인하고 리포트를 준비하고 있어요…',
+      sourceDemo: '데모 버전(샘플)', paidBadge: '구매 완료', sourceAI: 'AI 사주 풀이 × 사주 엔진', sourceEngine: '사주·역학 엔진 상세 풀이',
+      copyReport: '리포트 복사', copiedReport: '리포트를 복사했어요!',
+      checkoutNote: '결제는 결제 대행 서비스의 안전한 페이지에서 진행돼요. 디지털 콘텐츠 특성상 제공 시작 후에는 환불이 어려워요.',
+      tokushoho: '특정상거래법 표기',
+      errCheckout: '결제 페이지를 열지 못했어요. 잠시 후 다시 시도해 주세요.',
+      errReport: '리포트를 불러오지 못했어요. 다시 시도해 주세요.',
+      errOffline: '아직 서버에 연결되지 않았어요(데모 표시). Vercel에 배포하면 결제와 리포트가 열려요.',
+      errOfflineReport: '리포트는 서버에 연결되는 곳(Vercel에 배포한 페이지)에서 볼 수 있어요.',
+      errVerify: '결제 확인에 실패했어요. 영수증 메일의 ‘상세 리포트 보기’ 버튼으로 다시 들어와 주세요.',
+      orderWait: '결제가 끝나면 확인 화면의 버튼이나 영수증 메일의 링크로 이 페이지에 돌아오세요. 리포트가 자동으로 열려요.',
+      reportFor: '{name} 님의 명식',
+      savedNote: '이 리포트는 이 기기(브라우저)에 저장돼요. 같은 기기에서는 언제든 다시 열 수 있어요.',
+      demoNote: '지금은 데모 버전 샘플이에요. 실제 결제를 켜면 내 명식에 맞춘 정식 리포트가 표시돼요.',
+      disclaimer: '※ 이 풀이는 재미와 자기 성찰을 위한 엔터테인먼트예요. 의료·법률·투자 등의 전문 조언이 아닙니다.',
+      nowBadge: '지금', cardBirth: '생년월일', cardZodiac: '십이지', cardDayMaster: '일간',
+      gumroadHint: 'Gumroad에서 결제한 뒤 영수증 메일로 오는 라이선스 키를 아래에 넣으면 상세 리포트가 열려요.',
+      gumroadBuyBtn: 'Gumroad에서 구매하기 (¥480)', gumroadPlaceholder: '라이선스 키 (예: 1234ABCD-…)',
+      gumroadBtn: '키로 리포트 열기', gumroadWorking: '라이선스를 확인하고 있어요…',
+      gumroadKeyRequired: '라이선스 키를 입력해 주세요.',
+      errPaddleLoad: '결제 화면을 불러오지 못했어요. 통신 환경을 확인하고 다시 시도해 주세요.'
+    },
+    en: {
+      unlockBtn: 'Read the full report (¥480)', busy: 'Preparing the checkout page…', demoBtn: 'Preview the demo report',
+      demoWorking: 'Writing your report…', verifying: 'Confirming your payment and preparing the report…',
+      sourceDemo: 'Demo preview (sample)', paidBadge: 'Purchased', sourceAI: 'AI fortune writer × Four Pillars engine', sourceEngine: 'Four Pillars detailed reading',
+      copyReport: 'Copy report', copiedReport: 'Report copied!',
+      checkoutNote: 'Payment is handled on the payment provider’s secure page. As digital content, it is non-refundable once access begins.',
+      tokushoho: 'Legal notice',
+      errCheckout: 'Could not open the checkout page. Please try again in a moment.',
+      errReport: 'Could not load the report. Please try again.',
+      errOffline: 'Not connected to the server yet (demo display). Deploy to Vercel to enable payments and reports.',
+      errOfflineReport: 'The report is available where the server is running (a page deployed on Vercel).',
+      errVerify: 'We could not confirm your payment. Please use the “Open my detailed report” button in your receipt email again.',
+      orderWait: 'Once payment is complete, return to this page from the confirmation button or the link in your receipt email and the report will open automatically.',
+      reportFor: '{name}’s chart',
+      savedNote: 'This report is saved in this browser. You can reopen it anytime on the same device.',
+      demoNote: 'This is a demo sample. Once payments are enabled, your full personalized report will appear here.',
+      disclaimer: 'For entertainment and self-reflection only — not medical, legal or financial advice.',
+      nowBadge: 'Now', cardBirth: 'Birthday', cardZodiac: 'Zodiac', cardDayMaster: 'Day Master',
+      gumroadHint: 'After paying on Gumroad, enter the license key from your receipt email below to open your detailed report.',
+      gumroadBuyBtn: 'Buy on Gumroad (¥480)', gumroadPlaceholder: 'License key (e.g. 1234ABCD-…)',
+      gumroadBtn: 'Open report with key', gumroadWorking: 'Verifying your license…',
+      gumroadKeyRequired: 'Please enter your license key.',
+      errPaddleLoad: 'Could not load the checkout screen. Check your connection and try again.'
+    }
+  };
+
+  var state = {
+    lang: 'ja',
+    profile: { name: '', y: '1994', m: '4', d: '28', hb: '', gender: 'none' },
+    partner: { name: '', y: '', m: '4', d: '28' },
+    chart: null, todayDate: null, today: null, y2027: null,
+    match: null, matchErr: false, formErr: false,
+    selZodiac: null,
+    premDemo: false, premDemoMsg: '', premBusy: false, premStage: '', premErr: '', premNotice: '',
+    premReport: null, premSource: '', premToken: '',
+    payCfg: null, gumroadKey: ''
+  };
+  var imgCache = {};
+  var toastTimer = null;
+
+  /* ---------- helpers ---------- */
+  function L() { return state.lang; }
+  function UI() { return E.UI[state.lang]; }
+  function t(k) { return E.UI[state.lang][k]; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function fmt(s, vars) {
+    return s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] !== undefined ? vars[k] : m; });
+  }
+  function band(s) { return s >= 72 ? 'hi' : (s < 45 ? 'low' : 'mid'); }
+  function $(id) { return document.getElementById(id); }
+  function validDate(y, m, d) {
+    if (!y || !m || !d) return false;
+    var dt = new Date(y, m - 1, d);
+    return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+  }
+  function dateStr(d) {
+    if (L() === 'ja') return d.year + '年' + d.month + '月' + d.day + '日';
+    if (L() === 'ko') return d.year + '년 ' + d.month + '월 ' + d.day + '일';
+    return MONTHS_EN[d.month - 1] + ' ' + d.day + ', ' + d.year;
+  }
+  function showToast(msg) {
+    var el = $('toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+  function barHTML(pct, color, cls) {
+    return '<div class="bar ' + (cls || '') + '"><span style="width:' + Math.max(0, Math.min(100, pct)) + '%;background:' + color + '"></span></div>';
+  }
+  function elemChip(elemIdx, withName) {
+    var el = E.ELEMENTS[elemIdx];
+    return '<span class="pelem"><i class="dot" style="background:' + el.hex + '"></i>' + esc(withName ? el.name[L()] : el.short[L()]) + '</span>';
+  }
+
+  /* ---------- computation ---------- */
+  function compute() {
+    var p = state.profile;
+    var hb = (p.hb === '' || p.hb === null || p.hb === undefined) ? null : Number(p.hb);
+    state.chart = S.getPillars({ year: +p.y, month: +p.m, day: +p.d, hourBranch: hb });
+    var now = new Date();
+    state.todayDate = { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
+    state.today = S.todayFortune(state.chart, state.todayDate);
+    state.y2027 = S.year2027(state.chart);
+    if (state.match && state.match.b && state.match.b.day) {
+      state.match = { b: state.match.b, res: S.compatibility(state.chart, state.match.b) };
+    }
+  }
+
+  /* ---------- form ---------- */
+  function formHTML() {
+    var ui = UI(), p = state.profile;
+    var years = '', months = '', days = '';
+    for (var y = 1940; y <= 2026; y++) years += '<option value="' + y + '"' + (String(p.y) === String(y) ? ' selected' : '') + '>' + y + '</option>';
+    for (var m = 1; m <= 12; m++) months += '<option value="' + m + '"' + (String(p.m) === String(m) ? ' selected' : '') + '>' + m + '</option>';
+    for (var d = 1; d <= 31; d++) days += '<option value="' + d + '"' + (String(p.d) === String(d) ? ' selected' : '') + '>' + d + '</option>';
+    var hours = '<option value=""' + (p.hb === '' ? ' selected' : '') + '>' + esc(ui.timeUnknown) + '</option>';
+    ui.hours.forEach(function (h, i) {
+      hours += '<option value="' + i + '"' + (String(p.hb) === String(i) ? ' selected' : '') + '>' + esc(h) + '</option>';
+    });
+    var segs = [['none', ui.genderNone], ['f', ui.genderF], ['m', ui.genderM]].map(function (g) {
+      var on = p.gender === g[0];
+      return '<button type="button" class="seg' + (on ? ' active' : '') + '" data-gender="' + g[0] + '" aria-pressed="' + on + '">' + esc(g[1]) + '</button>';
+    }).join('');
+
+    return '' +
+      '<div class="form-head">' +
+        '<div class="sec-ico"><img src="./assets/eto-rabbit.png" alt=""></div>' +
+        '<h2 class="form-title">' + esc(ui.formTitle) + '</h2>' +
+      '</div>' +
+      '<div class="form-grid">' +
+      '<div class="field">' +
+        '<label for="f-name">' + esc(ui.nameLabel) + '</label>' +
+        '<input id="f-name" class="inp" type="text" maxlength="16" autocomplete="off" placeholder="' + esc(ui.namePlaceholder) + '" value="' + esc(p.name) + '">' +
+      '</div>' +
+      '<div class="field">' +
+        '<label>' + esc(ui.birthLabel) + '</label>' +
+        '<div class="date-row">' +
+          '<div class="date-cell"><div class="sel-wrap"><select id="f-y" class="inp" aria-label="year">' + years + '</select></div><span class="unit">' + esc(ui.unitY) + '</span></div>' +
+          '<div class="date-cell"><div class="sel-wrap"><select id="f-m" class="inp" aria-label="month">' + months + '</select></div><span class="unit">' + esc(ui.unitM) + '</span></div>' +
+          '<div class="date-cell"><div class="sel-wrap"><select id="f-d" class="inp" aria-label="day">' + days + '</select></div><span class="unit">' + esc(ui.unitD) + '</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="field">' +
+        '<label for="f-hb">' + esc(ui.timeLabel) + '</label>' +
+        '<div class="sel-wrap"><select id="f-hb" class="inp">' + hours + '</select></div>' +
+      '</div>' +
+      '<div class="field">' +
+        '<label>' + esc(ui.genderLabel) + '</label>' +
+        '<div class="segs">' + segs + '</div>' +
+      '</div>' +
+      '</div>' +
+      '<div class="quick">' +
+        '<span class="quick-k">' + esc(ui.quickLabel) + '</span>' +
+        '<button type="button" class="chipbtn" data-preset="kkammin">' + esc(ui.preset1) + '</button>' +
+        '<button type="button" class="chipbtn" data-preset="today">' + esc(ui.presetToday) + '</button>' +
+      '</div>' +
+      '<button type="button" class="btn btn-main" data-act="calc">' + esc(ui.calcBtn) + '</button>' +
+      (state.formErr ? '<p class="err" role="alert">' + esc(ui.errDate) + '</p>' : '') +
+      '<p class="note">' + esc(ui.formNote) + '</p>';
+  }
+
+  /* ---------- hero + pillars ---------- */
+  function bornLineHTML() {
+    var c = state.chart, z = E.ZODIAC[c.yearBranch], lang = L();
+    return fmt(UI().bornLine, { year: c.profile.year, hanja: lang === 'ko' ? z.name[lang] : c.year.branchChar });
+  }
+
+  function pillarsHTML() {
+    var ui = UI(), lang = L(), c = state.chart;
+    var z = E.ZODIAC[c.yearBranch], stem = E.STEM_INFO[c.dayStem], dmEl = E.ELEMENTS[c.dayMaster.elem];
+    var nameLine = state.profile.name ? fmt(ui.helloName, { name: esc(state.profile.name) }) : ui.helloAnon;
+    var znote = z.note[lang] ? '<small class="znote"> ' + esc(lang === 'ja' ? '（' + z.note[lang] + '）' : '(' + z.note[lang] + ')') + '</small>' : '';
+
+    var cols = [
+      { p: c.year, god: c.tenGods.year, me: false, sub: ui.pillarSubs[0], animal: E.ZODIAC[c.yearBranch].name[lang] },
+      { p: c.month, god: c.tenGods.month, me: false, sub: ui.pillarSubs[1], animal: '' },
+      { p: c.day, god: null, me: true, sub: ui.pillarSubs[2], animal: E.ZODIAC[c.dayBranch].name[lang] },
+      { p: c.hour, god: c.tenGods.hour, me: false, sub: ui.pillarSubs[3], animal: c.hour ? E.ZODIAC[c.hourBranch].name[lang] : '' }
+    ];
+
+    var head = '<tr><th></th>' + cols.map(function (col) {
+      return '<th scope="col">' + esc(ui.pillarTitles[cols.indexOf(col)]) + '<small>' + esc(col.p ? col.sub : ui.hourUnknown) + '</small></th>';
+    }).join('') + '</tr>';
+
+    var rowStem = '<tr><th scope="row">' + esc(ui.stemLabel) + '</th>' + cols.map(function (col) {
+      if (!col.p) return '<td class="p-cell none"><span class="pchar">—</span></td>';
+      return '<td class="p-cell' + (col.me ? ' me' : '') + '"><span class="pchar">' + col.p.stemChar + '</span>' + elemChip(S.STEM_ELEM[col.p.stem]) + '</td>';
+    }).join('') + '</tr>';
+
+    var rowBranch = '<tr><th scope="row">' + esc(ui.branchLabel) + '</th>' + cols.map(function (col) {
+      if (!col.p) return '<td class="p-cell none"><span class="pchar">—</span></td>';
+      return '<td class="p-cell' + (col.me ? ' me' : '') + '"><span class="pchar">' + col.p.branchChar + '</span>' + elemChip(S.BRANCH_ELEM[col.p.branch]) +
+        (col.animal ? '<span class="panimal">' + esc(col.animal) + '</span>' : '') + '</td>';
+    }).join('') + '</tr>';
+
+    var rowGod = '<tr><th scope="row">' + esc(lang === 'ja' ? '十神' : lang === 'ko' ? '십신' : 'God') + '</th>' + cols.map(function (col) {
+      if (!col.p) return '<td class="pgod na">—</td>';
+      if (col.me) return '<td class="pgod me">' + esc(ui.meBadge) + '</td>';
+      return '<td class="pgod">' + esc(E.TEN_GODS[col.god][lang]) + '</td>';
+    }).join('') + '</tr>';
+
+    return '' +
+      '<section id="pillars" class="card span2">' +
+        '<div class="sec-head">' +
+          '<div class="sec-ico"><img src="./assets/' + z.file + '" alt=""></div>' +
+          '<h2 class="sec-title">' + esc(ui.pillarsTitle) + '</h2>' +
+        '</div>' +
+        '<div class="hero">' +
+          '<div class="hero-left">' +
+            '<p class="kicker">' + esc(ui.zodiacLabel) + '</p>' +
+            '<div class="char-well"><img src="./assets/' + z.file + '" alt="' + esc(z.name[lang]) + '"></div>' +
+            '<h2 class="zname">' + esc(z.name[lang]) + znote + '<span class="zhanja">' + esc(z.hanjaName[lang]) + '</span></h2>' +
+            '<p class="zborn">' + esc(bornLineHTML()) + '</p>' +
+            '<p class="zword">「' + esc(z.word[lang]) + '」</p>' +
+          '</div>' +
+          '<div class="hero-right">' +
+            '<h3 class="hello">' + nameLine + '</h3>' +
+            '<div class="bubble">' +
+              '<p class="bubble-line main">' + esc(stem.desc[lang]) + '</p>' +
+              '<p class="bubble-line"><span class="tag tag-strong">' + esc(ui.strengthLabel) + '</span>' + esc(stem.strength[lang]) + '</p>' +
+              '<p class="bubble-line"><span class="tag tag-warn">' + esc(ui.cautionLabel) + '</span>' + esc(stem.caution[lang]) + '</p>' +
+            '</div>' +
+            '<div class="dm-row">' +
+              '<div class="dm-badge"><span class="dm-char">' + c.dayMaster.char + '</span></div>' +
+              '<div>' +
+                '<p class="dm-label">' + esc(ui.dayMasterLabel) + ' · ' + esc(dmEl.name[lang]) + '</p>' +
+                '<p class="dm-line">' + esc(fmt(ui.dayMasterLine, { char: c.dayMaster.char, nature: stem.nature[lang] })) + '</p>' +
+                '<p class="dm-desc">' + esc(stem.strength[lang]) + '</p>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<table class="pillars" aria-label="' + esc(ui.pillarsTitle) + '"><thead>' + head + '</thead><tbody>' + rowStem + rowBranch + rowGod + '</tbody></table>' +
+        '<p class="note">' + esc(ui.pillarsNote) + '</p>' +
+      '</section>';
+  }
+
+  /* ---------- elements ---------- */
+  function elementsHTML() {
+    var ui = UI(), lang = L(), c = state.chart, els = E.ELEMENTS;
+    var R = 44, C = 2 * Math.PI * R, off = 0, segs = '';
+    c.elements.forEach(function (cnt, i) {
+      if (!cnt) return;
+      var len = C * cnt / c.total;
+      segs += '<circle cx="60" cy="60" r="' + R + '" fill="none" stroke="' + els[i].hex + '" stroke-width="15" stroke-dasharray="' + len.toFixed(2) + ' ' + (C - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 60 60)"></circle>';
+      off += len;
+    });
+    var bars = c.elements.map(function (cnt, i) {
+      var pct = c.total ? (cnt / c.total * 100) : 0;
+      return '<div class="el-row">' +
+        '<span class="el-name"><i class="el-dot" style="background:' + els[i].hex + '"></i>' + esc(els[i].short[lang]) + '</span>' +
+        barHTML(pct, els[i].hex) +
+        '<span class="el-cnt">' + cnt + esc(ui.elCountUnit) + '</span>' +
+      '</div>';
+    }).join('');
+
+    var strongText = c.strongest.map(function (i) { return els[i].name[lang]; }).join(' / ');
+    var boostEl = els[c.boost];
+    var isLacking = c.lacking.indexOf(c.boost) >= 0;
+    var boostSentence = isLacking
+      ? fmt(ui.lackSentence, { name: boostEl.name[lang], tip: boostEl.tip[lang] })
+      : fmt(ui.elBoostSentence, { boost: boostEl.name[lang], tip: boostEl.tip[lang] });
+    var sent = '<p class="el-sent">' + esc(fmt(ui.elStrongSentence, { strong: strongText, trait: els[c.strongest[0]].trait[lang] })) + '<br>' + esc(boostSentence) + '</p>';
+
+    return '' +
+      '<section id="elements" class="card">' +
+        '<div class="sec-head">' +
+          '<div class="sec-ico"><img src="./assets/eto-dragon.png" alt=""></div>' +
+          '<h2 class="sec-title">' + esc(ui.elTitle) + '</h2>' +
+        '</div>' +
+        '<p class="sec-sub">' + esc(ui.elSub) + '</p>' +
+        '<div class="el-top">' +
+          '<div class="donut">' +
+            '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+              '<circle cx="60" cy="60" r="' + R + '" fill="none" stroke="#F4E8D4" stroke-width="15"></circle>' + segs +
+            '</svg>' +
+            '<div class="donut-center"><b>' + c.total + '</b><small>' + esc(ui.charCountUnit) + '</small></div>' +
+          '</div>' +
+          '<div class="el-bars">' + bars + '</div>' +
+        '</div>' +
+        sent +
+        '<div class="tips">' +
+          '<div class="tip"><span class="tip-k">' + esc(ui.luckyColor) + '</span><span class="tip-v"><i class="sw" style="background:' + boostEl.colorHex + '"></i>' + esc(boostEl.colorName[lang]) + '</span></div>' +
+          '<div class="tip"><span class="tip-k">' + esc(ui.luckyDir) + '</span><span class="tip-v">' + esc(boostEl.direction[lang]) + '</span></div>' +
+          '<div class="tip"><span class="tip-k">' + esc(ui.luckyItem) + '</span><span class="tip-v">' + esc(boostEl.item[lang]) + '</span></div>' +
+          '<div class="tip"><span class="tip-k">' + esc(ui.luckyHabit) + '</span><span class="tip-v">' + esc(boostEl.tip[lang]) + '</span></div>' +
+        '</div>' +
+      '</section>';
+  }
+
+  /* ---------- today ---------- */
+  function todayHTML() {
+    var ui = UI(), lang = L(), f = state.today, c = state.chart;
+    var sc = f.scores, theme = E.TEN_GODS[f.rel];
+    var boostEl = E.ELEMENTS[c.boost];
+    function cat(key) {
+      var v = sc[key], b = band(v);
+      return '<div class="cat">' +
+        '<div class="cat-head"><span class="cat-name">' + esc(ui.scoreLabels[key]) + '</span><span class="cat-score">' + v + esc(ui.pts) + '</span></div>' +
+        barHTML(v, 'var(--pink)', 'sm') +
+        '<p class="cat-txt">' + esc(E.TODAY_TEXT[key][b][lang]) + '</p>' +
+      '</div>';
+    }
+    return '' +
+      '<section id="today" class="card">' +
+        '<div class="sec-head">' +
+          '<div class="sec-ico"><img src="./assets/eto-rooster.png" alt=""></div>' +
+          '<h2 class="sec-title">' + esc(ui.todayTitle) + '</h2>' +
+        '</div>' +
+        '<div class="score-top">' +
+          '<div class="ring" style="--p:' + sc.overall + '"><div class="ring-in"><b>' + sc.overall + '</b><small>' + esc(ui.pts) + '</small></div></div>' +
+          '<div class="score-info">' +
+            '<span class="date-chip">' + esc(dateStr(f.date)) + '</span>' +
+            '<p class="theme"><span class="theme-k">' + esc(ui.todayTheme) + '</span><b>' + esc(theme[lang]) + '</b> · ' + esc(theme.short[lang]) + '</p>' +
+            '<p class="score-txt">' + esc(theme.today[lang]) + '</p>' +
+            '<p class="score-txt">' + esc(E.TODAY_TEXT.overall[band(sc.overall)][lang]) + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cats">' + cat('money') + cat('love') + cat('work') + cat('health') + '</div>' +
+        '<p class="lucky-line"><i class="sw" style="background:' + boostEl.colorHex + '"></i>' + esc(ui.todayLucky) + ': ' + esc(boostEl.colorName[lang]) + ' · ' + esc(boostEl.direction[lang]) + '</p>' +
+      '</section>';
+  }
+
+  /* ---------- 2027 ---------- */
+  function y2027HTML() {
+    var ui = UI(), lang = L(), y = state.y2027;
+    var sc = y.scores, theme = E.TEN_GODS[y.rel];
+    function cat(key) {
+      var v = sc[key], b = band(v);
+      return '<div class="cat">' +
+        '<div class="cat-head"><span class="cat-name">' + esc(ui.scoreLabels[key]) + '</span><span class="cat-score">' + v + esc(ui.pts) + '</span></div>' +
+        barHTML(v, 'var(--gold)', 'sm') +
+        '<p class="cat-txt">' + esc(E.Y2027_TEXT[key][b][lang]) + '</p>' +
+      '</div>';
+    }
+    return '' +
+      '<section id="y2027" class="card">' +
+        '<div class="sec-head">' +
+          '<div class="sec-ico"><img src="./assets/eto-sheep.png" alt=""></div>' +
+          '<h2 class="sec-title">' + esc(ui.yTitle) + '</h2>' +
+        '</div>' +
+        '<p class="sec-sub">' + esc(ui.ySub) + '</p>' +
+        '<div class="score-top">' +
+          '<div class="ring gold" style="--p:' + sc.overall + '"><div class="ring-in"><b>' + sc.overall + '</b><small>' + esc(ui.pts) + '</small></div></div>' +
+          '<div class="score-info">' +
+            '<p class="theme"><span class="theme-k">' + esc(ui.yTheme) + '</span><b>' + esc(theme[lang]) + '</b> · ' + esc(theme.short[lang]) + '</p>' +
+            '<p class="score-txt">' + esc(E.Y2027_TEXT.overall[band(sc.overall)][lang]) + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cats">' + cat('money') + cat('love') + cat('work') + cat('health') + '</div>' +
+      '</section>';
+  }
+
+  /* ---------- match ---------- */
+  function partnerSelectsHTML() {
+    var q = state.partner, years = '<option value="">----</option>', months = '<option value="">--</option>', days = '<option value="">--</option>';
+    for (var y = 1940; y <= 2026; y++) years += '<option value="' + y + '"' + (String(q.y) === String(y) ? ' selected' : '') + '>' + y + '</option>';
+    for (var m = 1; m <= 12; m++) months += '<option value="' + m + '"' + (String(q.m) === String(m) ? ' selected' : '') + '>' + m + '</option>';
+    for (var d = 1; d <= 31; d++) days += '<option value="' + d + '"' + (String(q.d) === String(d) ? ' selected' : '') + '>' + d + '</option>';
+    return '' +
+      '<div class="date-row">' +
+        '<div class="date-cell"><div class="sel-wrap"><select id="p-y" class="inp" aria-label="year">' + years + '</select></div><span class="unit">' + esc(UI().unitY) + '</span></div>' +
+        '<div class="date-cell"><div class="sel-wrap"><select id="p-m" class="inp" aria-label="month">' + months + '</select></div><span class="unit">' + esc(UI().unitM) + '</span></div>' +
+        '<div class="date-cell"><div class="sel-wrap"><select id="p-d" class="inp" aria-label="day">' + days + '</select></div><span class="unit">' + esc(UI().unitD) + '</span></div>' +
+      '</div>';
+  }
+
+  function matchResultHTML() {
+    var ui = UI(), lang = L(), m = state.match, c = state.chart, q = state.partner;
+    if (!m) return '<div class="match-empty">' + esc(ui.matchEmpty) + '</div>';
+    var b = m.b, res = m.res;
+    var zA = E.ZODIAC[c.yearBranch], zB = E.ZODIAC[b.yearBranch];
+    var nameA = state.profile.name ? esc(state.profile.name) : ui.matchYou;
+    var themName = q.name ? esc(q.name) : ui.matchThem;
+    var dom = Math.abs(res.dayRel.delta) > Math.abs(res.yearRel.delta) ? res.dayRel : res.yearRel;
+    var story = E.COMPAT_TEXT[dom.type][lang];
+    var gainPct = Math.round(res.gain / 14 * 100);
+    return '' +
+      '<div class="duo">' +
+        '<div class="duo-side">' +
+          '<div class="char-ring"><img src="./assets/' + zA.file + '" alt="' + esc(zA.name[lang]) + '"></div>' +
+          '<p class="duo-name">' + nameA + '</p><p class="duo-z">' + esc(zA.name[lang]) + ' · ' + esc(zA.hanja) + '</p>' +
+        '</div>' +
+        '<div class="duo-mid">' +
+          '<span class="heart" aria-hidden="true">♥</span>' +
+          '<div class="score-badge"><b>' + res.score + '</b></div>' +
+          '<span class="score-badge-label">' + esc(ui.matchScore) + '</span>' +
+        '</div>' +
+        '<div class="duo-side">' +
+          '<div class="char-ring"><img src="./assets/' + zB.file + '" alt="' + esc(zB.name[lang]) + '"></div>' +
+          '<p class="duo-name">' + themName + '</p><p class="duo-z">' + esc(zB.name[lang]) + ' · ' + esc(zB.hanja) + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<p class="match-story">' + esc(story) + '</p>' +
+      '<div class="rel-list">' +
+        '<div class="rel-row"><span>' + esc(ui.matchYearRel) + '</span><b>' + esc(E.REL_NAME[res.yearRel.type][lang]) + '</b></div>' +
+        '<div class="rel-row"><span>' + esc(ui.matchDayRel) + '</span><b>' + esc(E.REL_NAME[res.dayRel.type][lang]) + '</b></div>' +
+        '<div class="rel-block"><div class="rel-top"><span>' + esc(ui.matchElem) + '</span><b>+' + res.gain + ' (+' + res.gainA + ' / +' + res.gainB + ')</b></div>' + barHTML(gainPct, 'var(--pink)', 'sm') + '</div>' +
+      '</div>' +
+      '<p class="note">' + esc(ui.matchNote) + '</p>';
+  }
+
+  function matchHTML() {
+    var ui = UI(), q = state.partner;
+    return '' +
+      '<section id="match" class="card">' +
+        '<div class="sec-head">' +
+          '<div class="sec-ico"><img src="./assets/eto-rabbit.png" alt=""></div>' +
+          '<h2 class="sec-title">' + esc(ui.matchTitle) + '</h2>' +
+        '</div>' +
+        '<p class="sec-sub">' + esc(ui.matchSub) + '</p>' +
+        '<div class="partner-form">' +
+          '<div class="field pf-name">' +
+            '<label for="p-name">' + esc(ui.partnerNameLabel) + '</label>' +
+            '<input id="p-name" class="inp" type="text" maxlength="16" autocomplete="off" placeholder="' + esc(ui.namePlaceholder) + '" value="' + esc(q.name) + '">' +
+          '</div>' +
+          '<div class="field">' +
+            '<label>' + esc(ui.partnerBirthLabel) + '</label>' + partnerSelectsHTML() +
+          '</div>' +
+          '<button type="button" class="btn btn-soft" data-act="match">' + esc(ui.matchBtn) + '</button>' +
+        '</div>' +
+        (state.matchErr ? '<p class="err" role="alert">' + esc(ui.errDate) + '</p>' : '') +
+        matchResultHTML() +
+      '</section>';
+  }
+
+  /* ---------- zodiac book + ranking ---------- */
+  function zodiacDetailHTML(idx) {
+    var ui = UI(), lang = L(), z = E.ZODIAC[idx], el = E.ELEMENTS[z.elem];
+    var mine = state.chart && state.chart.yearBranch === idx;
+    var years = z.years.map(function (y) { return '<span class="chip' + (state.chart && y === state.chart.profile.year ? ' here' : '') + '">' + y + '</span>'; }).join('');
+    return '' +
+      '<div class="zdetail">' +
+        '<div class="zdetail-top">' +
+          '<div class="char-well sm"><img src="./assets/' + z.file + '" alt="' + esc(z.name[lang]) + '"></div>' +
+          '<div>' +
+            '<h4>' + esc(z.name[lang]) + (z.note[lang] ? ' <small class="znote">' + esc('(' + z.note[lang] + ')') + '</small>' : '') + '<span class="zhanja">' + esc(z.hanjaName[lang]) + '</span></h4>' +
+            '<p class="zword">「' + esc(z.word[lang]) + '」</p>' +
+            '<p class="zd-label">' + esc(ui.zElemLabel) + ': ' + esc(el.name[lang]) + '</p>' +
+            '<p class="zdesc">' + esc(z.desc[lang]) + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<p class="zd-label">' + esc(ui.zYearsLabel) + '</p>' +
+        '<div class="chips">' + years + '</div>' +
+        '<p class="zd-label">' + esc(ui.zNoteLabel) + ' · 2027 ' + z.score2027 + esc(ui.pts) + '</p>' +
+        '<p class="zdesc">' + esc(z.y2027[lang]) + '</p>' +
+        '<p style="margin-top:12px"><button type="button" class="btn btn-ghost btn-sm" data-act="zclose">' + esc(ui.zClose) + '</button></p>' +
+      '</div>';
+  }
+
+  function zodiacHTML() {
+    var ui = UI(), lang = L(), c = state.chart;
+    var cards = E.ZODIAC.map(function (z, i) {
+      return '<button type="button" class="zcard' + (state.selZodiac === i ? ' sel' : '') + '" data-zodiac="' + i + '" aria-pressed="' + (state.selZodiac === i) + '" aria-label="' + esc(z.name[lang]) + '">' +
+        '<img src="./assets/' + z.file + '" alt="">' +
+        '<span class="zcard-name">' + esc(z.name[lang]) + '</span>' +
+        '<span class="zcard-h">' + esc(z.hanjaName[lang]) + '</span>' +
+      '</button>';
+    }).join('');
+
+    var ranked = E.ZODIAC.slice().sort(function (a, b) { return b.score2027 - a.score2027; });
+    var rankRows = ranked.map(function (z, i) {
+      var mine = c.yearBranch === z.branch;
+      return '<li class="rank-row' + (mine ? ' mine' : '') + '">' +
+        '<span class="rank-no">' + esc(fmt(ui.rankFmt, { rank: i + 1 })) + '</span>' +
+        '<img src="./assets/' + z.file + '" alt="">' +
+        '<div class="rank-main">' +
+          '<div class="rank-top"><b>' + esc(z.name[lang]) + '</b><span class="rank-score">' + z.score2027 + esc(ui.pts) + '</span></div>' +
+          barHTML(z.score2027, mine ? 'var(--pink)' : 'var(--gold)', 'sm') +
+          '<p class="rank-short">' + esc(z.short2027[lang]) + '</p>' +
+        '</div>' +
+        (mine ? '<span class="you-badge">' + esc(ui.zRankYou) + '</span>' : '<span></span>') +
+      '</li>';
+    }).join('');
+
+    return '' +
+      '<section id="zodiac" class="card span2">' +
+        '<div class="sec-head">' +
+          '<div class="sec-ico"><img src="./assets/eto-monkey.png" alt=""></div>' +
+          '<h2 class="sec-title">' + esc(ui.zTitle) + '</h2>' +
+        '</div>' +
+        '<p class="sec-sub">' + esc(ui.zSub) + '</p>' +
+        '<div class="zgrid">' + cards + '</div>' +
+        (state.selZodiac !== null ? zodiacDetailHTML(state.selZodiac) : '') +
+        '<h3 class="sub-title">' + esc(ui.zRankTitle) + '</h3>' +
+        '<ol class="rank">' + rankRows + '</ol>' +
+      '</section>';
+  }
+
+  /* ---------- share ---------- */
+  function shareHTML() {
+    var ui = UI();
+    return '' +
+      '<section id="share" class="card">' +
+        '<div class="sec-head">' +
+          '<div class="sec-ico"><img src="./assets/eto-horse.png" alt=""></div>' +
+          '<h2 class="sec-title">' + esc(ui.shareTitle) + '</h2>' +
+        '</div>' +
+        '<p class="sec-sub">' + esc(ui.shareSub) + '</p>' +
+        '<canvas id="share-canvas" class="share-canvas" width="900" height="1125" role="img" aria-label="' + esc(ui.shareTitle) + '"></canvas>' +
+        '<div class="share-btns">' +
+          '<button type="button" class="btn" data-act="save">' + esc(ui.saveBtn) + '</button>' +
+          '<button type="button" class="btn btn-ghost" data-act="copy">' + esc(ui.copyBtn) + '</button>' +
+        '</div>' +
+        (state.showShareText ? '<pre class="share-plain" style="user-select:text;-webkit-user-select:text;white-space:pre-wrap;word-break:break-word;background:#FFFDF7;border:1.5px solid #EBD9C5;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.55;margin:10px 0 4px;color:#3A2E28">' + esc(buildShareText()) + '</pre>' : '') +
+        '<p class="note" style="text-align:center">' + esc(ui.saveHint) + '</p>' +
+      '</section>';
+  }
+
+  function buildShareText() {
+    var ui = UI(), lang = L(), c = state.chart, z = E.ZODIAC[c.yearBranch];
+    var today = state.today, y27 = state.y2027;
+    var name = state.profile.name ? state.profile.name + ' · ' : '';
+    var yName = lang === 'ja' ? '丁未年' : (lang === 'ko' ? '정미년' : 'Ding-Wei');
+    var lines = [
+      '🔮 ' + ui.shareTextTitle,
+      name + ui.shareTextZodiac + ': ' + z.name[lang] + ' (' + z.hanjaName[lang] + ')',
+      ui.shareTextOverall + ': ' + today.scores.overall + ui.pts + ' — ' + E.TODAY_TEXT.overall[band(today.scores.overall)][lang],
+      ui.shareTextY2027 + ' ' + yName + ': ' + y27.scores.overall + ui.pts + ' — ' + z.short2027[lang]
+    ];
+    if (state.match && state.match.res) {
+      lines.push((lang === 'ja' ? '相性' : lang === 'ko' ? '궁합' : 'Match') + ': ' + state.match.res.score + ui.pts);
+    }
+    return lines.join('\n');
+  }
+
+  function copyText() {
+    state.showShareText = !state.showShareText;
+    paint();
+    try {
+      var txt = buildShareText();
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; ta.setAttribute('readonly', '');
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+      var ok = document.execCommand('copy'); ta.remove();
+      if (ok) showToast(t('copied'));
+    } catch (e) {}
+  }
+
+  function saveCard() {
+    var cv = $('share-canvas'); if (!cv) return;
+    try {
+      cv.toBlob(function (blob) {
+        if (!blob) { showToast(t('saveFail')); return; }
+        try {
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = 'eto-fortune.png';
+          document.body.appendChild(a); a.click();
+          setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+        } catch (e) { showToast(t('saveFail')); }
+      }, 'image/png');
+    } catch (e) { showToast(t('saveFail')); }
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function wrapLines(ctx, text, maxWidth, maxLines) {
+    var lines = [], line = '';
+    var chars = Array.from(String(text));
+    for (var i = 0; i < chars.length; i++) {
+      var test = line + chars[i];
+      if (ctx.measureText(test).width > maxWidth && line) {
+        // word-friendly break for latin text
+        var sp = line.lastIndexOf(' ');
+        if (sp > line.length * 0.5 && /[A-Za-z]/.test(chars[i])) {
+          lines.push(line.slice(0, sp)); line = line.slice(sp + 1) + chars[i];
+        } else { lines.push(line); line = chars[i]; }
+        if (maxLines && lines.length >= maxLines) { line = ''; break; }
+      } else line = test;
+    }
+    if (line && (!maxLines || lines.length < maxLines)) lines.push(line);
+    return lines;
+  }
+
+  function drawShare() {
+    var cv = $('share-canvas'); if (!cv || !state.chart) return;
+    var ctx = cv.getContext('2d');
+    var W = 900, H = 1125;
+    cv.width = W; cv.height = H;
+    var ui = UI(), lang = L(), c = state.chart, z = E.ZODIAC[c.yearBranch], stem = E.STEM_INFO[c.dayStem];
+    var f = state.today, y27 = state.y2027;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#FFFBF2'; ctx.fillRect(0, 0, W, H);
+
+    // subtle dot paper
+    ctx.fillStyle = 'rgba(226,168,58,.16)';
+    for (var py = 30; py < H; py += 38) {
+      for (var px = 30; px < W; px += 38) {
+        ctx.beginPath(); ctx.arc(px + (((py / 38) | 0) % 2) * 19, py, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    // petals
+    function petal(x, y, r, rot, col) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = col;
+      ctx.beginPath(); ctx.moveTo(0, -r);
+      ctx.bezierCurveTo(r * 0.9, -r * 0.9, r * 0.9, r * 0.6, 0, r);
+      ctx.bezierCurveTo(-r * 0.9, r * 0.6, -r * 0.9, -r * 0.9, 0, -r);
+      ctx.fill(); ctx.restore();
+    }
+    petal(92, 150, 18, .5, '#F7C4C9'); petal(818, 190, 14, -.6, '#F9D3D7'); petal(120, 930, 13, 1.1, '#F9D3D7'); petal(790, 880, 17, .2, '#F7C4C9');
+
+    // frame
+    roundRect(ctx, 34, 34, W - 68, H - 68, 50);
+    ctx.strokeStyle = '#EAD6B8'; ctx.lineWidth = 5; ctx.stroke();
+
+    // title
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#3A2E28';
+    ctx.font = '400 44px ' + FONT_TITLE;
+    ctx.fillText(ui.appTitle, W / 2, 112);
+
+    // character circle
+    var cx = W / 2, cy = 305, r = 140;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = '#FCF9F0'; ctx.fill();
+    ctx.lineWidth = 8; ctx.strokeStyle = '#EAD6B8'; ctx.stroke();
+    var img = imgCache[z.file];
+    if (img && img.complete && img.naturalWidth) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, r - 7, 0, Math.PI * 2); ctx.clip();
+      var box = (r - 12) * 2;
+      var sc = Math.min(box / img.naturalWidth, box / img.naturalHeight);
+      var dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
+      ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+      ctx.restore();
+    }
+
+    // name
+    ctx.fillStyle = '#3A2E28';
+    ctx.font = '400 62px ' + FONT_TITLE;
+    ctx.fillText(z.name[lang] + (z.note[lang] ? ' (' + z.note[lang] + ')' : ''), W / 2, 520);
+    ctx.font = '700 27px ' + FONT_BODY;
+    ctx.fillStyle = '#6E5B4E';
+    ctx.fillText(bornLineHTML() + '  ·  ' + z.hanjaName[lang], W / 2, 566);
+
+    // bubble line
+    ctx.font = '700 28px ' + FONT_BODY;
+    ctx.fillStyle = '#3A2E28';
+    var bl = wrapLines(ctx, stem.desc[lang], 720, 2);
+    bl.forEach(function (ln, i) { ctx.fillText(ln, W / 2, 622 + i * 40); });
+
+    // divider
+    ctx.strokeStyle = '#EDDCC2'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(90, 686); ctx.lineTo(W - 90, 686); ctx.stroke();
+
+    // today
+    ctx.font = '700 26px ' + FONT_BODY; ctx.fillStyle = '#6E5B4E';
+    ctx.fillText('✿ ' + dateStr(f.date) + '  ·  ' + ui.todayTitle + '  ✿', W / 2, 736);
+    ctx.font = '400 52px ' + FONT_TITLE; ctx.fillStyle = '#3A2E28';
+    ctx.fillText(ui.scoreLabels.overall + '  ' + f.scores.overall + ui.pts, W / 2, 800);
+
+    // 4 category bars in 2 cols
+    var keys = ['money', 'love', 'work', 'health'];
+    var colX = [92, 474], colW = 334;
+    keys.forEach(function (k, i) {
+      var x = colX[i % 2], y = 846 + Math.floor(i / 2) * 66;
+      ctx.textAlign = 'left'; ctx.font = '700 22px ' + FONT_BODY; ctx.fillStyle = '#3A2E28';
+      ctx.fillText(ui.scoreLabels[k], x, y);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#C96672';
+      ctx.fillText(f.scores[k] + ui.pts, x + colW, y);
+      // track
+      ctx.fillStyle = '#F5EAD8'; roundRect(ctx, x, y + 12, colW, 12, 6); ctx.fill();
+      ctx.fillStyle = '#F29CA3'; roundRect(ctx, x, y + 12, Math.max(6, colW * f.scores[k] / 100), 12, 6); ctx.fill();
+    });
+    ctx.textAlign = 'center';
+
+    // 2027
+    roundRect(ctx, 92, 980, W - 184, 62, 31);
+    ctx.fillStyle = '#FBF0D2'; ctx.fill();
+    ctx.font = '400 30px ' + FONT_TITLE; ctx.fillStyle = '#3A2E28';
+    var yLabel = lang === 'ja' ? '2027年 丁未年' : (lang === 'ko' ? '2027년 정미년' : '2027 Ding-Wei');
+    ctx.fillText(yLabel + ' · ' + ui.scoreLabels.overall + ' ' + y27.scores.overall + ui.pts + ' · ' + z.short2027[lang], W / 2, 1020);
+
+    // footer
+    ctx.font = '700 20px ' + FONT_BODY; ctx.fillStyle = '#8B7767';
+    ctx.fillText('「' + z.word[lang] + '」', W / 2, 1082);
+  }
+
+  function ensureShareImage() {
+    if (!state.chart) return;
+    var z = E.ZODIAC[state.chart.yearBranch];
+    var im = imgCache[z.file];
+    if (!im) {
+      im = new Image();
+      im.onload = function () { drawShare(); };
+      im.src = './assets/' + z.file;
+      imgCache[z.file] = im;
+    } else if (im.complete && im.naturalWidth) {
+      drawShare();
+    } else {
+      im.addEventListener('load', function () { drawShare(); }, { once: true });
+    }
+  }
+
+  /* ---------- premium + checkout + report (deploy) ---------- */
+  function footerHTML() {
+    var l = LEGAL[L()] || LEGAL.ja;
+    return '<p class="foot-note">' + esc(UI().footer) + '</p>' +
+      '<nav class="foot-links" aria-label="Legal">' +
+        '<a href="./terms.html">' + esc(l.terms) + '</a>' +
+        '<a href="./privacy.html">' + esc(l.privacy) + '</a>' +
+        '<a href="./tokushoho.html">' + esc(l.tokushoho) + '</a>' +
+      '</nav>' +
+      '<p class="foot-copy">' + esc(l.copy) + '</p>';
+  }
+
+  function profilePayload() {
+    var p = state.profile;
+    return {
+      name: p.name || '',
+      year: +p.y, month: +p.m, day: +p.d,
+      hourBranch: (p.hb === '' || p.hb === null || p.hb === undefined) ? null : +p.hb,
+      gender: p.gender || 'none'
+    };
+  }
+
+  function reportSourceLabel(rep) {
+    var r = RUI[L()];
+    if (rep.source === 'ai') return r.sourceAI;
+    if (rep.source === 'demo') return r.sourceDemo;
+    return r.sourceEngine;
+  }
+
+  function reportSectionHTML(sec) {
+    var r = RUI[L()], ui = UI();
+    var h = '<div class="prem-sec">' +
+      '<h3 class="prem-sec-title"><span aria-hidden="true">' + esc(sec.icon || '') + '</span> ' + esc(sec.title || '') + '</h3>';
+    if (sec.intro) h += '<p class="prem-intro">' + esc(sec.intro) + '</p>';
+    if (sec.paragraphs) sec.paragraphs.forEach(function (p) { h += '<p class="prem-p">' + esc(p) + '</p>'; });
+    if (sec.tips && sec.tips.length) {
+      h += '<ul class="prem-tips">';
+      sec.tips.forEach(function (t) { h += '<li>' + esc(t) + '</li>'; });
+      h += '</ul>';
+    }
+    if (sec.id === 'dayun' && sec.items) {
+      h += '<div class="dayun-list">';
+      sec.items.forEach(function (it) {
+        h += '<div class="dayun-item' + (it.current ? ' current' : '') + '">' +
+          '<div class="dayun-head"><span class="dayun-pillar">' + esc(it.pillar) + '</span>' +
+          '<span class="dayun-age">' + esc(it.age) + ' · ' + esc(it.years) + '</span>' +
+          (it.current ? '<span class="you-badge">' + esc(r.nowBadge) + '</span>' : '') + '</div>' +
+          '<p class="dayun-theme">' + esc(it.theme) + '</p>' +
+          '<p class="dayun-text">' + esc(it.text) + '</p>' +
+        '</div>';
+      });
+      h += '</div>';
+    }
+    if (sec.id === 'outlook' && sec.items) {
+      h += '<div class="outlook-list">';
+      sec.items.forEach(function (it) {
+        h += '<div class="outlook-item">' +
+          '<div class="outlook-top"><b>' + esc(it.year) + ' ' + esc(it.glyph) + '</b><span class="outlook-score">' + esc(it.score) + esc(ui.pts) + '</span></div>' +
+          '<p class="outlook-kw">' + esc(it.keyword) + '</p>' +
+          '<p class="outlook-text">' + esc(it.text) + '</p>' +
+        '</div>';
+      });
+      h += '</div>';
+    }
+    if (sec.id === 'monthly' && sec.items) {
+      h += '<div class="month-grid">';
+      sec.items.forEach(function (it) {
+        h += '<div class="m-card">' +
+          '<div class="m-head"><b>' + esc(it.label) + '</b><span class="m-score">' + esc(it.score) + esc(ui.pts) + '</span></div>' +
+          barHTML(it.score, 'var(--gold)', 'sm') +
+          '<p class="m-kw">' + esc(it.keyword) + '</p>' +
+          '<p class="m-text">' + esc(it.text) + '</p>' +
+        '</div>';
+      });
+      h += '</div>';
+    }
+    if (sec.id === 'actions' && sec.items) {
+      h += '<div class="tips prem-tips-grid">';
+      sec.items.forEach(function (it) {
+        h += '<div class="tip"><span class="tip-k">' + esc(it.label) + '</span><span class="tip-v">' + esc(it.value) + '</span></div>';
+      });
+      h += '</div>';
+    }
+    if (sec.bullets && sec.bullets.length) {
+      h += '<ul class="prem-bullets">';
+      sec.bullets.forEach(function (b) { h += '<li>' + esc(b) + '</li>'; });
+      h += '</ul>';
+    }
+    return h + '</div>';
+  }
+
+  function reportHTML() {
+    var rep = state.premReport, r = RUI[L()], m = rep.meta || {}, z = m.zodiac || {};
+    var isDemo = rep.source === 'demo';
+    var secs = (rep.sections || []).map(reportSectionHTML).join('');
+    return '' +
+      '<section id="premium" class="card premium span2 unlocked">' +
+        '<div class="prem-head">' +
+          '<h2 class="prem-title">' + esc(rep.title || UI().premName) + '</h2>' +
+          '<span class="prem-badge' + (isDemo ? ' demo' : '') + '">' + esc(isDemo ? r.sourceDemo : r.paidBadge) + '</span>' +
+        '</div>' +
+        '<div class="prem-meta">' +
+          (z.file ? '<div class="char-well sm prem-meta-img"><img src="./assets/' + esc(z.file) + '" alt="' + esc(z.name || '') + '"></div>' : '') +
+          '<div class="prem-meta-txt">' +
+            (m.name ? '<p class="prem-meta-name">' + esc(fmt(r.reportFor, { name: m.name })) + '</p>' : '') +
+            '<p>' + esc(r.cardBirth) + ' ' + esc(m.birth || '') + ' · ' + esc(m.pillars || '') + '</p>' +
+            '<p>' + esc(r.cardZodiac) + ' ' + esc(z.name || '') + (z.word ? ' (' + esc(z.word) + ')' : '') + ' · ' + esc(r.cardDayMaster) + ' ' + esc((m.dayMaster || {}).char || '') + ' ' + esc((m.dayMaster || {}).element || '') + '</p>' +
+          '</div>' +
+        '</div>' +
+        secs +
+        '<p class="prem-foot">' + esc(reportSourceLabel(rep)) + ' · ' + esc(r.disclaimer) + '</p>' +
+        '<p class="prem-saved">' + esc(isDemo ? r.demoNote : r.savedNote) + '</p>' +
+        '<div class="prem-actions">' +
+          '<button type="button" class="btn btn-soft btn-sm" data-act="report-copy">' + esc(r.copyReport) + '</button>' +
+        '</div>' +
+      '</section>';
+  }
+
+  function premiumHTML() {
+    if (state.premReport) return reportHTML();
+    var ui = UI(), lang = L(), r = RUI[lang], c = state.chart;
+    var pillars = c.year.stemChar + c.year.branchChar + ' ' + c.month.stemChar + c.month.branchChar + ' ' + c.day.stemChar + c.day.branchChar + (c.hour ? ' ' + c.hour.stemChar + c.hour.branchChar : '');
+    var items = ui.premItems.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
+    var blurLines = [0, 1, 2].map(function (i) {
+      return '<p>' + esc([ui.premItems[0], ui.premItems[1], ui.premItems[2]][i]) + ' — ' + esc(E.TEN_GODS[(c.dayStem + i) % 5][lang]) + ' · ' + esc(E.TODAY_TEXT.overall[band(60 + i * 10)][lang]) + '</p>';
+    }).join('');
+    var lockSvg = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#FFF6DA" stroke="#6B4A0E" stroke-width="1.8"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="#6B4A0E" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="15.5" r="1.5" fill="#6B4A0E"/></svg>';
+    var cfg = state.payCfg || {};
+    var body;
+    if (state.premBusy) {
+      var busyText = state.premStage === 'demo' ? r.demoWorking
+        : (state.premStage === 'gumroad' ? r.gumroadWorking
+        : (state.premStage === 'verify' ? r.verifying : r.busy));
+      body = '<div class="prem-loading" role="status"><span class="spinner" aria-hidden="true"></span><span>' + esc(busyText) + '</span></div>';
+    } else if (cfg.provider === 'gumroad') {
+      body = '<div class="prem-demo"><p>' + esc(r.gumroadHint) + '</p></div>' +
+        '<div class="prem-gumroad">' +
+          (cfg.productUrl ? '<a class="btn btn-gold" href="' + esc(cfg.productUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(r.gumroadBuyBtn) + '</a>' : '') +
+          '<div class="prem-key-row">' +
+            '<input id="gumroad-key" class="inp" type="text" autocomplete="off" spellcheck="false" placeholder="' + esc(r.gumroadPlaceholder) + '" value="' + esc(state.gumroadKey || '') + '">' +
+            '<button type="button" class="btn btn-soft btn-sm" data-act="gumroad-open">' + esc(r.gumroadBtn) + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<p class="prem-legal">' + esc(r.checkoutNote) + ' <a href="./tokushoho.html">' + esc(r.tokushoho) + '</a></p>';
+    } else if (state.premDemo) {
+      body = '<div class="prem-demo"><p>' + esc(state.premDemoMsg || r.demoNote) + '</p><p class="prem-tease">' + esc(fmt(ui.premTease, { pillars: pillars })) + '</p></div>' +
+        '<button type="button" class="btn btn-gold" data-act="premium-demo">' + esc(r.demoBtn) + '</button>';
+    } else {
+      body = '<button type="button" class="btn btn-gold" data-act="premium">' + esc(r.unlockBtn) + '</button>' +
+        '<p class="prem-legal">' + esc(r.checkoutNote) + ' <a href="./tokushoho.html">' + esc(r.tokushoho) + '</a></p>';
+    }
+    var msg = '';
+    if (state.premErr) msg = '<p class="err" role="alert">' + esc(state.premErr) + '</p>';
+    else if (state.premNotice) msg = '<p class="prem-notice">' + esc(state.premNotice) + '</p>';
+    return '' +
+      '<section id="premium" class="card premium">' +
+        '<div class="prem-head"><h2 class="prem-title">' + esc(ui.premTitle) + '</h2></div>' +
+        '<p class="prem-name" style="margin-bottom:10px">' + esc(ui.premName) + '<span class="price">' + esc(ui.premPrice) + '</span></p>' +
+        '<div class="prem-blur-wrap">' +
+          '<div class="prem-blur" aria-hidden="true">' + blurLines + '</div>' +
+          '<div class="prem-lock"><span>' + lockSvg + '</span></div>' +
+        '</div>' +
+        '<ul class="prem-list">' + items + '</ul>' +
+        body + msg +
+      '</section>';
+  }
+
+  /* ---------- deploy: checkout / report / token flow ---------- */
+  function saveReportCache(rep, token) {
+    try {
+      if (token && rep && rep.source !== 'demo') {
+        localStorage.setItem('eto_premium', JSON.stringify({ token: token, report: rep }));
+      }
+    } catch (e) {}
+  }
+  function loadReportCache() {
+    try {
+      var raw = localStorage.getItem('eto_premium');
+      if (!raw) return null;
+      var c = JSON.parse(raw);
+      if (c && c.token && c.report && c.report.sections) return c;
+    } catch (e) {}
+    return null;
+  }
+  function postReport(payload) {
+    return fetch('/api/report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (j) { return { ok: res.ok, status: res.status, json: j || {} }; });
+    });
+  }
+  function scrollToPremium() {
+    setTimeout(function () {
+      var el = $('premium');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 120);
+  }
+  function cleanUrl() {
+    try {
+      if (window.history && history.replaceState) history.replaceState(null, '', location.pathname + (location.hash || ''));
+    } catch (e) {}
+  }
+  function applyPaidReport(j) {
+    if (!j || !j.ok || !j.report) return false;
+    state.premReport = j.report;
+    state.premSource = j.source || j.report.source || 'engine';
+    if (j.token) state.premToken = j.token;
+    state.premBusy = false; state.premStage = ''; state.premErr = ''; state.premNotice = '';
+    if (j.save) saveReportCache(j.report, j.token);
+    return true;
+  }
+
+  function loadPayConfig() {
+    return fetch('/api/checkout', { method: 'GET', headers: { Accept: 'application/json' } })
+      .then(function (res) { return res.json().catch(function () { return null; }); })
+      .then(function (j) {
+        if (j && j.ok && j.provider) return j;
+        return state.payCfg;
+      })
+      .catch(function () { return null; });
+  }
+
+  function loadPaddleScript() {
+    if (window.Paddle) return Promise.resolve(window.Paddle);
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.paddle.com/paddle/v2/paddle.js';
+      s.async = true;
+      s.onload = function () { if (window.Paddle) resolve(window.Paddle); else reject(new Error('Paddle not available')); };
+      s.onerror = function () { reject(new Error('Paddle.js load failed')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function buildSuccessUrl(txnId) {
+    var p = profilePayload();
+    var params = [
+      'paddle_txn=' + encodeURIComponent(txnId),
+      'unlocked=1',
+      'py=' + p.year, 'pm=' + p.month, 'pd=' + p.day,
+      'phb=' + (p.hourBranch === null ? '' : p.hourBranch),
+      'pg=' + encodeURIComponent(p.gender)
+    ];
+    if (p.name) params.push('pn=' + encodeURIComponent(p.name));
+    return location.origin + '/?' + params.join('&');
+  }
+
+  function openPaddleCheckout(cfg) {
+    var r = RUI[L()];
+    return loadPaddleScript().then(function (Paddle) {
+      var txnId = cfg.transactionId;
+      var successUrl = buildSuccessUrl(txnId);
+      var initOpts = {
+        token: cfg.clientToken,
+        eventCallback: function (ev) {
+          if (!ev || !ev.name) return;
+          if (ev.name === 'checkout.completed') {
+            var d = ev.data || {};
+            var tx = d.transaction_id || d.transactionId || '';
+            if (!tx && typeof d.id === 'string' && d.id.indexOf('txn_') === 0) tx = d.id;
+            if (tx) setTimeout(function () { window.location.href = buildSuccessUrl(tx); }, 500);
+          } else if (ev.name === 'checkout.closed') {
+            if (state.premBusy) { state.premBusy = false; state.premStage = ''; paint(); }
+          }
+        }
+      };
+      if (cfg.environment === 'sandbox') initOpts.environment = 'sandbox';
+      if (cfg.auto) {
+        // ?_ptxn=txn_... 착지 페이지: Paddle.js가 Initialize 시 자동으로 결제창을 연다 (Checkout.open 호출 금지)
+        initOpts.checkout = { settings: { displayMode: 'overlay', theme: 'light', locale: L(), successUrl: successUrl } };
+      }
+      Paddle.Initialize(initOpts);
+      if (cfg.auto) {
+        setTimeout(function () { cleanUrl(); }, 1500);
+      } else {
+        Paddle.Checkout.open({
+          transactionId: txnId,
+          settings: { displayMode: 'overlay', theme: 'light', locale: L(), successUrl: successUrl }
+        });
+        setTimeout(function () {
+          if (state.premBusy) { state.premBusy = false; state.premStage = ''; paint(); }
+        }, 1500);
+      }
+    });
+  }
+
+  function openGumroad() {
+    if (state.premBusy) return;
+    syncForm();
+    var r = RUI[L()];
+    var key = String(state.gumroadKey || '').trim();
+    if (!key) { state.premErr = r.gumroadKeyRequired; paint(); return; }
+    state.premBusy = true; state.premStage = 'gumroad'; state.premErr = ''; state.premNotice = '';
+    paint();
+    postReport({ gumroadLicenseKey: key, lang: L(), profile: profilePayload() })
+      .then(function (res) {
+        if (res.ok && applyPaidReport(res.json)) { paint(); scrollToPremium(); }
+        else {
+          state.premBusy = false; state.premStage = '';
+          state.premErr = (res.json && res.json.error) || r.errVerify;
+          paint();
+        }
+      })
+      .catch(function () {
+        state.premBusy = false; state.premStage = '';
+        state.premErr = r.errVerify;
+        paint();
+      });
+  }
+
+  function openCheckout() {
+    if (state.premBusy) return;
+    syncForm();
+    var r = RUI[L()];
+    state.premBusy = true; state.premStage = 'checkout'; state.premErr = ''; state.premNotice = '';
+    paint();
+    fetch('/api/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lang: L(), profile: profilePayload() })
+    })
+      .then(function (res) { return res.json().catch(function () { return {}; }); })
+      .then(function (j) {
+        if (j && j.ok && j.provider === 'paddle' && j.transactionId && j.clientToken) {
+          // Paddle Billing: 이 페이지에서 Paddle.js 오버레이 결제창을 연다
+          state.payCfg = { ok: true, provider: 'paddle', clientToken: j.clientToken, environment: j.environment };
+          openPaddleCheckout({ transactionId: j.transactionId, clientToken: j.clientToken, environment: j.environment, auto: false })
+            .catch(function () {
+              state.premBusy = false; state.premStage = '';
+              state.premErr = r.errPaddleLoad;
+              paint();
+            });
+          return;
+        }
+        if (j && j.ok && j.url) {
+          window.location.href = j.url;
+          return;
+        }
+        state.premBusy = false; state.premStage = '';
+        if (j && j.ok && j.demo) {
+          state.premDemo = true;
+          state.premDemoMsg = j.message || r.demoNote;
+        } else {
+          state.premErr = (j && j.error) || r.errCheckout;
+        }
+        paint();
+      })
+      .catch(function () {
+        state.premBusy = false; state.premStage = '';
+        state.premDemo = true;
+        state.premDemoMsg = r.errOffline;
+        paint();
+      });
+  }
+
+  function loadDemoReport(silent) {
+    if (state.premBusy) return;
+    syncForm();
+    var r = RUI[L()];
+    if (!silent) { state.premBusy = true; state.premStage = 'demo'; state.premErr = ''; state.premNotice = ''; paint(); }
+    postReport({ demo: true, lang: L(), profile: profilePayload() })
+      .then(function (res) {
+        state.premBusy = false; state.premStage = '';
+        if (res.ok && res.json.ok && res.json.report) {
+          state.premReport = res.json.report;
+          state.premSource = 'demo';
+          state.premErr = '';
+          paint();
+          scrollToPremium();
+        } else if (!silent) {
+          state.premErr = (res.json && res.json.error) || r.errReport;
+          paint();
+        }
+      })
+      .catch(function () {
+        state.premBusy = false; state.premStage = '';
+        if (!silent) { state.premErr = r.errOfflineReport; paint(); }
+      });
+  }
+
+  function refreshReportForLang() {
+    if (state.premBusy || !state.premReport) return;
+    if (state.premReport.lang === L()) return;
+    if (state.premToken) {
+      state.premBusy = true; state.premStage = 'verify'; paint();
+      postReport({ token: state.premToken, lang: L() })
+        .then(function (res) {
+          if (res.ok && applyPaidReport(res.json)) paint();
+          else { state.premBusy = false; state.premStage = ''; paint(); }
+        })
+        .catch(function () { state.premBusy = false; state.premStage = ''; paint(); });
+    } else if (state.premReport.source === 'demo') {
+      loadDemoReport(true);
+    }
+  }
+
+  function applyProfileFromUrl(q) {
+    var py = q.get('py'), pm = q.get('pm'), pd = q.get('pd');
+    if (!py || !pm || !pd) return false;
+    var y = +py, m = +pm, d = +pd;
+    if (!validDate(y, m, d) || y < 1940 || y > 2026) return false;
+    var hb = q.get('phb');
+    if (hb !== null) hb = (hb === '' || isNaN(+hb) || +hb < 0 || +hb > 11) ? '' : String(+hb);
+    var g = q.get('pg');
+    if (g !== 'f' && g !== 'm') g = 'none';
+    var pn = q.get('pn') || state.profile.name || '';
+    state.profile = { name: String(pn).slice(0, 16), y: String(y), m: String(m), d: String(d), hb: hb === null ? '' : hb, gender: g };
+    state.formErr = false;
+    try { localStorage.setItem('eto_profile', JSON.stringify(state.profile)); } catch (e) {}
+    compute();
+    return true;
+  }
+
+  function tryUnlockFromUrl() {
+    var q;
+    try { q = new URLSearchParams(location.search); } catch (e) { return; }
+    if (!q) return;
+    var r = RUI[L()];
+    var tokenParam = q.get('token') || q.get('unlocked') || '';
+    if (tokenParam && tokenParam.indexOf('.') < 0) tokenParam = '';
+    var orderId = q.get('order_id') || '';
+    var orderIdentifier = q.get('order_identifier') || '';
+
+    if (orderId && applyProfileFromUrl(q)) paint();
+
+    var paddleTxn = q.get('paddle_txn') || '';
+    if (paddleTxn) {
+      if (applyProfileFromUrl(q)) paint();
+      state.premBusy = true; state.premStage = 'verify'; state.premErr = ''; state.premNotice = '';
+      paint(); scrollToPremium();
+      postReport({ paddleTransactionId: paddleTxn, lang: L(), profile: profilePayload() })
+        .then(function (res) {
+          if (res.ok && applyPaidReport(res.json)) { cleanUrl(); paint(); scrollToPremium(); }
+          else {
+            state.premBusy = false; state.premStage = '';
+            state.premErr = (res.json && res.json.error) || r.errVerify;
+            paint(); scrollToPremium();
+          }
+        })
+        .catch(function () {
+          state.premBusy = false; state.premStage = '';
+          state.premErr = r.errVerify;
+          paint(); scrollToPremium();
+        });
+      return;
+    }
+
+    if (orderId) {
+      if (orderId.indexOf('[') >= 0) {
+        state.premNotice = r.orderWait;
+        cleanUrl(); paint(); return;
+      }
+      state.premBusy = true; state.premStage = 'verify'; state.premErr = ''; state.premNotice = '';
+      paint(); scrollToPremium();
+      postReport({ orderId: orderId, orderIdentifier: orderIdentifier, lang: L(), profile: profilePayload() })
+        .then(function (res) {
+          if (res.ok && applyPaidReport(res.json)) {
+            cleanUrl(); paint(); scrollToPremium();
+          } else {
+            state.premBusy = false; state.premStage = '';
+            state.premErr = (res.json && res.json.error) || r.errVerify;
+            paint(); scrollToPremium();
+          }
+        })
+        .catch(function () {
+          state.premBusy = false; state.premStage = '';
+          state.premErr = r.errVerify;
+          paint(); scrollToPremium();
+        });
+      return;
+    }
+
+    if (tokenParam) {
+      state.premBusy = true; state.premStage = 'verify'; state.premErr = '';
+      paint(); scrollToPremium();
+      postReport({ token: tokenParam, lang: L() })
+        .then(function (res) {
+          if (res.ok && applyPaidReport(res.json)) {
+            cleanUrl(); paint(); scrollToPremium();
+          } else {
+            state.premBusy = false; state.premStage = '';
+            state.premErr = (res.json && res.json.error) || r.errVerify;
+            paint(); scrollToPremium();
+          }
+        })
+        .catch(function () {
+          state.premBusy = false; state.premStage = '';
+          state.premErr = r.errVerify;
+          paint();
+        });
+    }
+  }
+
+  function copyReport() {
+    var rep = state.premReport; if (!rep) return;
+    var ui = UI(), r = RUI[L()], m = rep.meta || {};
+    var lines = [];
+    lines.push('🔮 ' + (rep.title || ui.premName));
+    if (m.birth) lines.push([m.birth, m.pillars].filter(Boolean).join(' · '));
+    if (m.zodiac && m.zodiac.name) lines.push(m.zodiac.name + (m.zodiac.word ? ' (' + m.zodiac.word + ')' : ''));
+    (rep.sections || []).forEach(function (sec) {
+      lines.push('');
+      lines.push((sec.icon ? sec.icon + ' ' : '') + (sec.title || ''));
+      if (sec.intro) lines.push(sec.intro);
+      (sec.paragraphs || []).forEach(function (p) { lines.push(p); });
+      (sec.tips || []).forEach(function (t) { lines.push('· ' + t); });
+      if (sec.items) sec.items.forEach(function (it) {
+        if (it.pillar) lines.push('· ' + it.pillar + ' (' + it.age + ', ' + it.years + (it.current ? ' ' + r.nowBadge : '') + ') — ' + it.theme + ': ' + it.text);
+        else if (it.year) lines.push('· ' + it.year + ' ' + it.glyph + ' (' + it.score + ui.pts + ') — ' + it.keyword + ': ' + it.text);
+        else if (it.month) lines.push('· ' + it.label + ' (' + it.score + ui.pts + ') — ' + it.keyword + ': ' + it.text);
+        else if (it.label && it.value) lines.push('· ' + it.label + ': ' + it.value);
+      });
+      (sec.bullets || []).forEach(function (b) { lines.push('· ' + b); });
+    });
+    var txt = lines.join('\n');
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; ta.setAttribute('readonly', '');
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+      var ok = document.execCommand('copy'); ta.remove();
+      if (ok) showToast(r.copiedReport);
+    } catch (e) {}
+  }
+
+  /* ---------- paint ---------- */
+  function resultsHTML() {
+    return pillarsHTML() + elementsHTML() + todayHTML() + y2027HTML() + matchHTML() + zodiacHTML() + shareHTML() + premiumHTML();
+  }
+
+  function paint() {
+    var ui = UI();
+    document.documentElement.lang = ui.htmlLang;
+    document.title = ui.appTitle;
+    $('app-title').textContent = ui.appTitle;
+    document.querySelectorAll('.lang-switch button').forEach(function (b) {
+      var on = b.dataset.lang === state.lang;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var navItems = [['pillars', ui.navPillars], ['elements', ui.navElements], ['today', ui.navToday], ['y2027', ui.nav2027], ['match', ui.navMatch], ['zodiac', ui.navZodiac], ['share', ui.navShare]];
+    $('secnav').innerHTML = navItems.map(function (n) {
+      return '<button type="button" data-scroll="' + n[0] + '">' + esc(n[1]) + '</button>';
+    }).join('');
+    $('form-slot').innerHTML = formHTML();
+    $('result').innerHTML = resultsHTML();
+    $('footer').innerHTML = footerHTML();
+    ensureShareImage();
+  }
+
+  /* ---------- events ---------- */
+  function syncForm() {
+    var p = state.profile, q = state.partner;
+    var el;
+    el = $('f-name'); if (el) p.name = el.value;
+    el = $('f-y'); if (el) { p.y = el.value; p.m = $('f-m').value; p.d = $('f-d').value; }
+    el = $('f-hb'); if (el) p.hb = el.value;
+    el = $('p-name'); if (el) q.name = el.value;
+    el = $('p-y'); if (el) { q.y = el.value; q.m = $('p-m').value; q.d = $('p-d').value; }
+    el = $('gumroad-key'); if (el) state.gumroadKey = el.value;
+  }
+
+  function onCalc() {
+    syncForm();
+    var p = state.profile, y = +p.y, m = +p.m, d = +p.d;
+    if (!validDate(y, m, d)) { state.formErr = true; paint(); showToast(t('errDate')); return; }
+    state.formErr = false;
+    state.profile = { name: String(p.name || '').trim(), y: p.y, m: p.m, d: p.d, hb: p.hb, gender: p.gender };
+    try { localStorage.setItem('eto_profile', JSON.stringify(state.profile)); } catch (e) {}
+    compute();
+    paint();
+    setTimeout(function () {
+      var target = $('pillars');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  }
+
+  function onMatch() {
+    syncForm();
+    var q = state.partner, y = +q.y, m = +q.m, d = +q.d;
+    if (!q.y || !validDate(y, m, d)) { state.matchErr = true; paint(); showToast(t('errDate')); return; }
+    state.matchErr = false;
+    state.partner = { name: String(q.name || '').trim(), y: q.y, m: q.m, d: q.d };
+    try { localStorage.setItem('eto_partner', JSON.stringify(state.partner)); } catch (e) {}
+    var b = S.getPillars({ year: y, month: m, day: d, hourBranch: null });
+    state.match = { b: b, res: S.compatibility(state.chart, b) };
+    paint();
+    setTimeout(function () {
+      var target = $('match');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  }
+
+  function applyPreset(kind) {
+    if (kind === 'kkammin') {
+      state.profile.y = '1994'; state.profile.m = '4'; state.profile.d = '28';
+    } else if (kind === 'today') {
+      var n = new Date(); var yy = n.getFullYear(); if (yy > 2026) yy = 2026; if (yy < 1940) yy = 1940;
+      state.profile.y = String(yy); state.profile.m = String(n.getMonth() + 1); state.profile.d = String(n.getDate());
+    }
+    state.formErr = false;
+    compute(); paint();
+  }
+
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest('[data-lang],[data-scroll],[data-gender],[data-preset],[data-zodiac],[data-act]');
+    if (!el) return;
+    if (el.dataset.lang) {
+      state.lang = el.dataset.lang;
+      try { localStorage.setItem('eto_lang', state.lang); } catch (e) {}
+      paint();
+      refreshReportForLang();
+      return;
+    }
+    if (el.dataset.scroll) {
+      var sec = $(el.dataset.scroll);
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (el.dataset.gender) {
+      state.profile.gender = el.dataset.gender;
+      paint(); return;
+    }
+    if (el.dataset.preset) { applyPreset(el.dataset.preset); return; }
+    if (el.dataset.zodiac !== undefined && el.dataset.zodiac !== '') {
+      var idx = +el.dataset.zodiac;
+      state.selZodiac = (state.selZodiac === idx) ? null : idx;
+      paint();
+      var det = document.querySelector('.zdetail');
+      if (det) det.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
+    var act = el.dataset.act;
+    if (act === 'calc') onCalc();
+    else if (act === 'match') onMatch();
+    else if (act === 'zclose') { state.selZodiac = null; paint(); }
+    else if (act === 'save') saveCard();
+    else if (act === 'copy') copyText();
+    else if (act === 'premium') openCheckout();
+    else if (act === 'premium-demo') loadDemoReport(false);
+    else if (act === 'gumroad-open') openGumroad();
+    else if (act === 'report-copy') copyReport();
+  });
+  document.addEventListener('input', syncForm);
+  document.addEventListener('change', syncForm);
+
+  /* ---------- init ---------- */
+  function init() {
+    try {
+      var sl = localStorage.getItem('eto_lang');
+      if (sl && E.UI[sl]) state.lang = sl;
+    } catch (e) {}
+    try {
+      var sp = JSON.parse(localStorage.getItem('eto_profile') || 'null');
+      if (sp && sp.y) {
+        state.profile = {
+          name: sp.name || '', y: String(sp.y), m: String(sp.m), d: String(sp.d),
+          hb: (sp.hb === null || sp.hb === undefined) ? '' : String(sp.hb),
+          gender: sp.gender || 'none'
+        };
+      }
+    } catch (e) {}
+    try {
+      var sq = JSON.parse(localStorage.getItem('eto_partner') || 'null');
+      if (sq && sq.y) state.partner = { name: sq.name || '', y: String(sq.y), m: String(sq.m), d: String(sq.d) };
+    } catch (e) {}
+    if (validDate(+state.profile.y, +state.profile.m, +state.profile.d)) {
+      state.formErr = false;
+      compute();
+      if (state.partner.y && validDate(+state.partner.y, +state.partner.m, +state.partner.d)) {
+        var b = S.getPillars({ year: +state.partner.y, month: +state.partner.m, day: +state.partner.d, hourBranch: null });
+        state.match = { b: b, res: S.compatibility(state.chart, b) };
+      }
+    }
+    var cachedPremium = loadReportCache();
+    if (cachedPremium) {
+      state.premReport = cachedPremium.report;
+      state.premSource = cachedPremium.report.source || 'engine';
+      state.premToken = cachedPremium.token;
+    }
+    paint();
+    tryUnlockFromUrl();
+    if (cachedPremium && state.premReport && state.premReport.lang !== state.lang) refreshReportForLang();
+    loadPayConfig().then(function (cfg) {
+      state.payCfg = cfg || state.payCfg;
+      paint();
+      try {
+        var q = new URLSearchParams(location.search);
+        var ptxn = q.get('_ptxn');
+        if (ptxn && cfg && cfg.provider === 'paddle' && cfg.clientToken) {
+          state.premBusy = true; state.premStage = 'checkout'; state.premErr = '';
+          paint();
+          openPaddleCheckout({ transactionId: ptxn, clientToken: cfg.clientToken, environment: cfg.environment, auto: true })
+            .catch(function () {
+              state.premBusy = false; state.premStage = '';
+              state.premErr = RUI[L()].errPaddleLoad;
+              paint();
+            });
+        }
+      } catch (e) {}
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

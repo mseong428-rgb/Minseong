@@ -1,0 +1,14 @@
+{
+  "name": "saju-eto-deploy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "十二支占い — 12지신 사주·운세 웹앱 배포용 패키지 (Vercel Serverless + Lemon Squeezy)",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vercel dev",
+    "check": "node --check api/checkout.js && node --check api/webhook.js && node --check api/report.js && node --check api/_lib.js && node --check api/_engine.js && node --check api/_ai.js"
+  }
+}
